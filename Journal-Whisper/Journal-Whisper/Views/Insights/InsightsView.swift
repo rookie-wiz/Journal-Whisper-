@@ -13,6 +13,7 @@ struct InsightsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.summaryEngine) private var summaryEngine
     @Environment(MilestoneStore.self) private var milestones
+    @Environment(UserProfile.self) private var profile
     @Query(
         filter: #Predicate<JournalEntry> { $0.deletedAt == nil },
         sort: \JournalEntry.createdAt
@@ -49,7 +50,9 @@ struct InsightsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 let streak = StreakCalculator(calendar: calendar).summary(entryDates: streakDates)
-                CompanionCard(daysThisWeek: streak.daysThisWeek, store: milestones)
+                if profile.isOn(.lantern) {
+                    CompanionCard(daysThisWeek: streak.daysThisWeek, store: milestones, lanternName: profile.displayLanternName)
+                }
                 StreakCard(
                     summary: streak,
                     weekDays: thisWeek,
@@ -64,7 +67,7 @@ struct InsightsView: View {
 
                 periodHeader
 
-                if span == .week, let summary {
+                if span == .week, profile.isOn(.weeklyLookBack), let summary {
                     WeeklySummaryCard(state: summary.state, needsSupport: summary.needsSupport)
                 }
 
@@ -119,7 +122,7 @@ struct InsightsView: View {
         // Re-checks whenever the week or anything in it changes; reuses the
         // saved summary when it still matches.
         .task(id: summaryKey) {
-            guard span == .week else { return }
+            guard span == .week, profile.isOn(.weeklyLookBack) else { return }
             if summary == nil { summary = WeeklySummaryCoordinator(engine: summaryEngine) }
             summary?.refresh(week: period, entries: entries, context: modelContext, calendar: calendar)
         }
@@ -205,5 +208,6 @@ struct InsightsView: View {
     }
     return NavigationStack { InsightsView() }
         .environment(MilestoneStore())
+        .environment(UserProfile())
         .modelContainer(container)
 }

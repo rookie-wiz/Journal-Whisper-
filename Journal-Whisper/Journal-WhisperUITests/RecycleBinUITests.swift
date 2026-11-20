@@ -46,7 +46,7 @@ final class RecycleBinUITests: XCTestCase {
         launch(active: 50, deleted: 300)
 
         // Swipe left on a journal entry → confirmation → moved to bin.
-        let first = app.cells.firstMatch
+        let first = app.entryRows.firstMatch
         let firstLabel = first.staticTexts.firstMatch.label
         timed("swipe-delete journal entry") {
             first.swipeLeft()

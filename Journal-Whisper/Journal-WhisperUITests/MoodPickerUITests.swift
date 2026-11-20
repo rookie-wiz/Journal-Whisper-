@@ -20,7 +20,7 @@ final class MoodPickerUITests: XCTestCase {
 
     @MainActor
     func testPickChangeAndClearMood() throws {
-        app.cells.firstMatch.tap()
+        app.entryRows.firstMatch.tap()
 
         let chip = app.buttons["moodChip"]
         XCTAssertTrue(chip.waitForExistence(timeout: 5))
@@ -42,7 +42,7 @@ final class MoodPickerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Mood: Calm"].waitForExistence(timeout: 5))
 
         // Clear it again.
-        app.cells.firstMatch.tap()
+        app.entryRows.firstMatch.tap()
         XCTAssertTrue(chip.waitForExistence(timeout: 5))
         chip.tap()
         XCTAssertTrue(app.buttons["Clear"].waitForExistence(timeout: 5))

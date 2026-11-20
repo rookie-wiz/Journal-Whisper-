@@ -105,7 +105,7 @@ final class ReflectionUITests: XCTestCase {
         let text = newEntry()
         text.typeText("Quick note.")
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.cells.firstMatch.tap()
+        app.entryRows.firstMatch.tap()
         XCTAssertEqual(app.buttons["moodChip"].label, "Add mood")
     }
 

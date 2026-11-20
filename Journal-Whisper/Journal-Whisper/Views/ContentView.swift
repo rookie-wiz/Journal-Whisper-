@@ -60,5 +60,7 @@ private struct PrivacyCoverView: View {
     ContentView()
         .environment(AppLock())
         .environment(MilestoneStore())
+        .environment(UserProfile())
+        .environment(AppRouter())
         .modelContainer(try! ModelContainer.journal(inMemory: true))
 }
