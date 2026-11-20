@@ -39,7 +39,7 @@ final class InsightsUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 10))
         sleep(4)   // let the badge celebration pass
         screenshot("Journal list")
-        app.cells.element(boundBy: 1).tap()
+        app.entryRows.element(boundBy: 0).tap()
         XCTAssertTrue(app.buttons["moodChip"].waitForExistence(timeout: 5))
         screenshot("Editor")
     }

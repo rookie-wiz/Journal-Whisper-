@@ -13,6 +13,10 @@ struct EntryEditorView: View {
     @Bindable var entry: JournalEntry
     /// When true, the editor opens with the keyboard up (used by the Edit swipe action).
     var startEditing = false
+    /// For entries started from a template or question: if the text is still
+    /// exactly this when the editor closes, the entry is discarded.
+    var discardIfUnchangedFrom: String? = nil
+    @Environment(UserProfile.self) private var profile
 
     @FocusState private var focusedField: Field?
     private enum Field { case title, text }
@@ -35,7 +39,7 @@ struct EntryEditorView: View {
                         isPickingMood = true
                     }
                     Spacer()
-                    if let reflection, reflection.promptState != .support {
+                    if let reflection, reflection.promptState != .support, profile.isOn(.reflectionPrompts) {
                         Button("Reflect", systemImage: "lightbulb") {
                             reflection.requestPrompts(for: entry)
                         }
@@ -73,6 +77,15 @@ struct EntryEditorView: View {
                     .focused($focusedField, equals: .text)
                     .accessibilityIdentifier("entryText")
                     .frame(maxWidth: .infinity, minHeight: 300, alignment: .topLeading)
+
+                if entry.wordCount > 0 {
+                    Text(entry.wordCount == 1 ? String(localized: "1 word") : String(localized: "\(entry.wordCount) words"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .contentTransition(.numericText())
+                        .accessibilityIdentifier("wordCount")
+                }
             }
             .padding()
         }
@@ -94,6 +107,7 @@ struct EntryEditorView: View {
             if entry.isBlank || startEditing { focusedField = .text }
             if reflection == nil {
                 reflection = ReflectionCoordinator(engine: reflectionEngine)
+                reflection?.suggestsMoods = profile.isOn(.moodSuggestions)
             }
             reflection?.entryDidAppear(entry)
             if updatedAtOnOpen == nil { updatedAtOnOpen = entry.updatedAt }
@@ -102,7 +116,11 @@ struct EntryEditorView: View {
         .onChange(of: entry.text) { textDidChange() }
         .onDisappear {
             // Don't leave empty entries behind.
-            if entry.isBlank {
+            let untouched = discardIfUnchangedFrom.map {
+                entry.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    && entry.text.trimmingCharacters(in: .whitespacesAndNewlines) == $0.trimmingCharacters(in: .whitespacesAndNewlines)
+            } ?? false
+            if entry.isBlank || untouched {
                 modelContext.delete(entry)
             } else {
                 reflection?.entryWillClose(entry)
@@ -131,5 +149,6 @@ struct EntryEditorView: View {
         EntryEditorView(entry: entry)
     }
     .environment(\.reflectionEngine, ReflectionEngineFactory.makeOffline())
+    .environment(UserProfile())
     .modelContainer(container)
 }

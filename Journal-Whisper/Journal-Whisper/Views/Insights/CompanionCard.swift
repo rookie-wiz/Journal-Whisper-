@@ -11,6 +11,7 @@ import SwiftUI
 struct CompanionCard: View {
     let daysThisWeek: Int
     let store: MilestoneStore
+    var lanternName = String(localized: "Your lantern")
 
     private var brightness: Double { 0.1 + 0.9 * Double(min(daysThisWeek, 7)) / 7 }
 
@@ -28,7 +29,7 @@ struct CompanionCard: View {
             HStack(spacing: 14) {
                 LanternView(brightness: brightness, size: 110)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Your lantern")
+                    Text(lanternName)
                         .font(.system(.headline, design: .rounded, weight: .heavy))
                     Text(message)
                         .font(.system(.subheadline, design: .rounded))

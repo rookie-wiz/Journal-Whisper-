@@ -20,6 +20,15 @@ struct Journal_WhisperApp: App {
         #endif
         return MilestoneStore()
     }()
+    @State private var profile: UserProfile = {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-uiTesting") {
+            return UserProfile(defaults: UserDefaults(suiteName: "uiTesting.\(UUID().uuidString)")!)
+        }
+        #endif
+        return UserProfile()
+    }()
+    @State private var router = AppRouter()
 
     /// Built once per launch; views read it from the environment.
     private let reflectionEngine: any ReflectionEngine = {
@@ -67,6 +76,9 @@ struct Journal_WhisperApp: App {
             ContentView()
                 .environment(appLock)
                 .environment(milestones)
+                .environment(profile)
+                .environment(router)
+                .onOpenURL { router.open($0) }
                 .environment(\.reflectionEngine, reflectionEngine)
                 .environment(\.summaryEngine, summaryEngine)
         }

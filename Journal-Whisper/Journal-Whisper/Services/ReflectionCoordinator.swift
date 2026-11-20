@@ -29,6 +29,8 @@ final class ReflectionCoordinator {
 
     private(set) var promptState: PromptState = .hidden
     private(set) var isAnalyzingMood = false
+    /// Off when the writer turned mood suggestions off. Safety checks still run.
+    var suggestsMoods = true
 
     private let engine: any ReflectionEngine
     /// Used directly when the model has already declined this exact text.
@@ -75,7 +77,8 @@ final class ReflectionCoordinator {
     }
 
     func analyzeMoodIfNeeded(_ entry: JournalEntry) async {
-        guard !entry.isBlank,
+        guard suggestsMoods,
+              !entry.isBlank,
               entry.moodSource != .user,
               entry.needsMoodAnalysis,
               entry.wordCount >= ReflectionDefaults.minimumWordsForMood

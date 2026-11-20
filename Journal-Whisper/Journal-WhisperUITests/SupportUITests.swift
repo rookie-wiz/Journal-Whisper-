@@ -74,7 +74,7 @@ final class SupportUITests: XCTestCase {
         app.launchArguments = ["-uiTesting", "-mockAI", "-seedActive", "3", "-seedDeleted", "2", "-seedWeek"]
         app.launch()
         XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.cells.count > 0)
+        XCTAssertTrue(app.entryRows.count > 0)
 
         openMenuItem("About & Privacy")
         XCTAssertTrue(app.navigationBars["About & Privacy"].waitForExistence(timeout: 5))
