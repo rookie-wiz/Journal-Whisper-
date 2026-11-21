@@ -9,3 +9,6 @@ build/
 *.dSYM.zip
 *.dSYM
 xcshareddata/
+
+# App Store screenshots (regenerate with AppStoreScreenshotTests)
+AppStoreScreenshots/
