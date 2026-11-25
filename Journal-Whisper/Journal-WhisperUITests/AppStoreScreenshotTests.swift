@@ -31,10 +31,10 @@ final class AppStoreScreenshotTests: XCTestCase {
                                "-seedActive", "0", "-seedDeleted", "0", "-seedShowcase"]
         app.launch()
 
-        // Onboarding: the privacy promise, then personalise with a name and lantern.
+        // Onboarding: personalise with a name and lantern. Not captured, because
+        // App Store screenshots must show the app in use (Guideline 2.3.3).
         let next = app.buttons["onboardingNext"]
         XCTAssertTrue(app.staticTexts["Your pages stay with you"].waitForExistence(timeout: 10))
-        screenshot("01 Privacy")
         next.tap()
 
         let name = app.textFields["onboardingName"]
@@ -54,13 +54,12 @@ final class AppStoreScreenshotTests: XCTestCase {
         next.tap()
 
         XCTAssertTrue(app.staticTexts["Your lantern grows with you"].waitForExistence(timeout: 5))
-        screenshot("02 Lantern")
         next.tap()
 
         // The personalised journal with the Today card.
         XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 10))
         sleep(5)   // let any badge celebration pass
-        screenshot("03 Journal")
+        screenshot("01 Journal")
 
         // A new entry with on-device reflection prompts.
         app.buttons["New Entry"].firstMatch.tap()
@@ -74,13 +73,13 @@ final class AppStoreScreenshotTests: XCTestCase {
         app.buttons["Done"].firstMatch.tap()
         app.buttons["reflectButton"].tap()
         XCTAssertTrue(app.buttons["reflectionPrompt"].firstMatch.waitForExistence(timeout: 5))
-        screenshot("04 Reflection prompts")
+        screenshot("02 Reflection prompts")
         app.buttons["Close Prompts"].tap()
 
         // Mood picker.
         chip.tap()
         XCTAssertTrue(app.buttons["mood.calm"].waitForExistence(timeout: 5))
-        screenshot("05 Mood")
+        screenshot("03 Mood")
         app.buttons["mood.calm"].tap()
         app.buttons["Done"].firstMatch.tap()
 
@@ -89,12 +88,12 @@ final class AppStoreScreenshotTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 5))
         app.buttons["Insights"].tap()
         XCTAssertTrue(app.navigationBars["Insights"].waitForExistence(timeout: 5))
-        screenshot("06 Insights")
+        screenshot("04 Insights")
 
         // Scroll down to the weekly summary and mood charts.
         let chart = app.descendants(matching: .any)["moodFrequencyChart"].firstMatch
         app.swipeUp()
         for _ in 0..<3 where !(chart.exists && chart.isHittable) { app.swipeUp() }
-        screenshot("07 Weekly summary")
+        screenshot("05 Weekly summary")
     }
 }

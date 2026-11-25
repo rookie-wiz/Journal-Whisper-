@@ -56,6 +56,28 @@ private struct PrivacyCoverView: View {
     }
 }
 
+private struct HiddenInAppSwitcher: ViewModifier {
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if scenePhase != .active {
+                PrivacyCoverView()
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityIdentifier("sheetPrivacyCover")
+            }
+        }
+    }
+}
+
+extension View {
+    /// Covers a sheet's content in the app switcher. Sheets sit above the root
+    /// view's own cover, so every sheet that shows journal content needs this.
+    func hiddenInAppSwitcher() -> some View {
+        modifier(HiddenInAppSwitcher())
+    }
+}
+
 #Preview {
     ContentView()
         .environment(AppLock())
