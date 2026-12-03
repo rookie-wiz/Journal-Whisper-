@@ -226,36 +226,56 @@ struct LanternView: View, Animatable {
         lantern.stroke(base, with: .color(Theme.outline), style: line)
     }
 
+    /// Faces modelled on Apple's emoji, so they read at a glance even when small:
+    /// happy 😊, joyful 😄, waiting 🙂, sleepy 😪 and resting 😴.
     private func drawFace(in context: inout GraphicsContext, face: LanternExpression, blink: Bool,
                           s: Double, fine: StrokeStyle) {
         func point(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x * s, y: y * s) }
+        func oval(_ x: Double, _ y: Double, _ w: Double, _ h: Double) -> Path {
+            Path(ellipseIn: CGRect(x: x * s, y: y * s, width: w * s, height: h * s))
+        }
         let ink = GraphicsContext.Shading.color(Theme.outline)
+        // Never thinner than a crisp line, even on a small widget.
+        let pen = StrokeStyle(lineWidth: max(fine.lineWidth, 1.4), lineCap: .round, lineJoin: .round)
+
+        // Rosy cheeks, like 😊: the clearest "happy" cue at small sizes.
+        if face == .happy || face == .joyful {
+            let blush = GraphicsContext.Shading.color(Color(red: 0.96, green: 0.45, blue: 0.42).opacity(0.45))
+            context.fill(oval(89, 105, 10, 6), with: blush)
+            context.fill(oval(121, 105, 10, 6), with: blush)
+        }
 
         // Eyes
-        for x in [102.0, 118.0] {
+        for x in [101.0, 119.0] {
             var eye = Path()
             switch (face, blink) {
             case (_, true):
-                eye.move(to: point(x - 3.5, 102))
-                eye.addLine(to: point(x + 3.5, 102))
-                context.stroke(eye, with: ink, style: fine)
-            case (.joyful, _):
-                // Happy closed eyes: ^ ^
-                eye.move(to: point(x - 3.5, 104))
-                eye.addQuadCurve(to: point(x + 3.5, 104), control: point(x, 97))
-                context.stroke(eye, with: ink, style: fine)
+                eye.move(to: point(x - 4.5, 101))
+                eye.addLine(to: point(x + 4.5, 101))
+                context.stroke(eye, with: ink, style: pen)
+            case (.happy, _), (.joyful, _):
+                // Smiling closed eyes: ^ ^
+                eye.move(to: point(x - 5, 104))
+                eye.addQuadCurve(to: point(x + 5, 104), control: point(x, 94))
+                context.stroke(eye, with: ink, style: pen)
+            case (.waiting, _):
+                // Tall oval eyes, like 🙂.
+                context.fill(oval(x - 3.5, 95.5, 7, 10), with: ink)
             case (.sleepy, _):
-                // Heavy-lidded.
-                eye.move(to: point(x - 3.5, 102))
-                eye.addQuadCurve(to: point(x + 3.5, 102), control: point(x, 105))
-                context.stroke(eye, with: ink, style: fine)
+                // Heavy lids over half-open eyes, like 😪.
+                var pupil = Path()
+                pupil.addArc(center: point(x, 100), radius: 3.5 * s,
+                             startAngle: .degrees(0), endAngle: .degrees(180), clockwise: false)
+                pupil.closeSubpath()
+                context.fill(pupil, with: ink)
+                eye.move(to: point(x - 5.5, 100))
+                eye.addLine(to: point(x + 5.5, 100))
+                context.stroke(eye, with: ink, style: pen)
             case (.resting, _):
-                // Peacefully closed.
-                eye.move(to: point(x - 3.5, 101))
-                eye.addQuadCurve(to: point(x + 3.5, 101), control: point(x, 106))
-                context.stroke(eye, with: ink, style: fine)
-            case (.happy, _), (.waiting, _):
-                context.fill(Path(ellipseIn: CGRect(x: (x - 3.5) * s, y: 98.5 * s, width: 7 * s, height: 7 * s)), with: ink)
+                // Peacefully closed: ◡ ◡, like 😴.
+                eye.move(to: point(x - 5, 100))
+                eye.addQuadCurve(to: point(x + 5, 100), control: point(x, 107))
+                context.stroke(eye, with: ink, style: pen)
             }
         }
 
@@ -263,28 +283,36 @@ struct LanternView: View, Animatable {
         var mouth = Path()
         switch face {
         case .happy:
-            mouth.move(to: point(104, 110))
-            mouth.addQuadCurve(to: point(116, 110), control: point(110, 115))
-            context.stroke(mouth, with: ink, style: fine)
+            mouth.move(to: point(102, 110))
+            mouth.addQuadCurve(to: point(118, 110), control: point(110, 119))
+            context.stroke(mouth, with: ink, style: pen)
         case .joyful:
-            mouth.move(to: point(103, 109))
-            mouth.addQuadCurve(to: point(117, 109), control: point(110, 120))
+            // Wide open grin, like 😄.
+            mouth.move(to: point(100, 108.5))
+            mouth.addLine(to: point(120, 108.5))
+            mouth.addQuadCurve(to: point(100, 108.5), control: point(110, 125))
             mouth.closeSubpath()
             context.fill(mouth, with: ink)
+            context.stroke(mouth, with: ink, style: pen)
         case .waiting:
-            mouth.move(to: point(106, 111))
-            mouth.addQuadCurve(to: point(114, 111), control: point(110, 113.5))
-            context.stroke(mouth, with: ink, style: fine)
+            mouth.move(to: point(103.5, 111))
+            mouth.addQuadCurve(to: point(116.5, 111), control: point(110, 117))
+            context.stroke(mouth, with: ink, style: pen)
         case .sleepy:
-            mouth.addEllipse(in: CGRect(x: 108 * s, y: 109 * s, width: 4 * s, height: 4 * s))
-            context.stroke(mouth, with: ink, style: StrokeStyle(lineWidth: 2.5 * s))
+            // A small, flat, tired mouth.
+            mouth.move(to: point(105.5, 113))
+            mouth.addQuadCurve(to: point(114.5, 113), control: point(110, 111.5))
+            context.stroke(mouth, with: ink, style: pen)
         case .resting:
-            mouth.move(to: point(107, 111))
-            mouth.addQuadCurve(to: point(113, 111), control: point(110, 113))
-            context.stroke(mouth, with: ink, style: fine)
-            // A small "z" floating off the cap.
-            let z = Text("z").font(.system(size: 16 * s, weight: .heavy, design: .rounded)).foregroundStyle(Theme.outline.opacity(0.55))
-            context.draw(z, at: point(150, 48))
+            // A little sleeping "o".
+            context.fill(oval(107.5, 109.5, 5, 6), with: ink)
+            // zzz, rising and growing like the emoji's.
+            for (index, z) in [(138.0, 64.0, 10.0), (146.0, 53.0, 13.0), (156.0, 40.0, 16.0)].enumerated() {
+                let letter = Text("z")
+                    .font(.system(size: max(z.2 * s, 6), weight: .heavy, design: .rounded))
+                    .foregroundStyle(Theme.outline.opacity(0.4 + 0.1 * Double(index)))
+                context.draw(letter, at: point(z.0, z.1))
+            }
         }
     }
 }
@@ -306,14 +334,14 @@ extension LanternView {
 #Preview("Moods") {
     VStack(spacing: 20) {
         HStack {
-            LanternView(state: .init(daysWritten: 12, streak: 4, daysSinceLastEntry: 0), size: 110)
-            LanternView(state: .init(daysWritten: 12, streak: 4, daysSinceLastEntry: 1), size: 110)
-            LanternView(state: .init(daysWritten: 12, streak: 0, daysSinceLastEntry: 2), size: 110)
-            LanternView(state: .init(daysWritten: 12, streak: 0, daysSinceLastEntry: 9), size: 110)
+            LanternView(state: .init(daysWritten: 12, streak: 4, daysSinceLastEntry: 0), size: 88)
+            LanternView(state: .init(daysWritten: 12, streak: 4, daysSinceLastEntry: 1), size: 88)
+            LanternView(state: .init(daysWritten: 12, streak: 0, daysSinceLastEntry: 2), size: 88)
+            LanternView(state: .init(daysWritten: 12, streak: 0, daysSinceLastEntry: 9), size: 88)
         }
-        HStack(alignment: .bottom) {
+        HStack(alignment: .bottom, spacing: 4) {
             ForEach(LanternState.Stage.allCases, id: \.self) { stage in
-                LanternView(state: .init(daysWritten: stage.daysNeeded, streak: 3, daysSinceLastEntry: 0), size: 80)
+                LanternView(state: .init(daysWritten: stage.daysNeeded, streak: 3, daysSinceLastEntry: 0), size: 68)
             }
         }
     }
@@ -326,6 +354,21 @@ extension LanternView {
     VStack {
         LanternView(state: .init(daysWritten: 8, streak: 2, daysSinceLastEntry: 0), size: 160, reaction: reaction)
         Button("React") { reaction += 1 }
+    }
+    .padding()
+    .background(Theme.background)
+}
+
+#Preview("Faces") {
+    let faces: [LanternExpression] = [.joyful, .happy, .waiting, .sleepy, .resting]
+    VStack(spacing: 16) {
+        ForEach([76.0, 44.0], id: \.self) { size in
+            HStack(spacing: 6) {
+                ForEach(faces, id: \.self) { face in
+                    LanternView(brightness: 0.8, size: size, expression: face)
+                }
+            }
+        }
     }
     .padding()
     .background(Theme.background)
