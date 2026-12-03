@@ -9,7 +9,6 @@ import SwiftData
 struct JournalListView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AppLock.self) private var appLock
-    @Environment(MilestoneStore.self) private var milestones
     @Environment(UserProfile.self) private var profile
     @Environment(AppRouter.self) private var router
     @Query(
@@ -36,6 +35,10 @@ struct JournalListView: View {
     /// Entry started from a template or question; discarded if nothing is added.
     @State private var freshEntry: PersistentIdentifier?
     @State private var freshText: String?
+    /// The first entry of the day, waiting to be celebrated back on the journal.
+    @State private var pendingLanternEvent: LanternEvent?
+    /// The reaction showing now.
+    @State private var lanternEvent: LanternEvent?
 
     private var filteredEntries: [JournalEntry] {
         let query = searchText.trimmingCharacters(in: .whitespaces)
@@ -72,6 +75,7 @@ struct JournalListView: View {
                         TodayCard(
                             profile: profile,
                             streak: StreakCalculator().summary(entryDates: countedEntries.countedForStreaks),
+                            lantern: lanternState,
                             memory: entries.memory(),
                             onWrite: { prompt in addEntry(starting: prompt.map { "\($0)\n" }) },
                             onTemplate: { addEntry(starting: $0.starterText) },
@@ -182,36 +186,57 @@ struct JournalListView: View {
                 }
             }
         }
-        // Badges: checked whenever the journal changes; earned ones are kept forever.
-        .task(id: countedEntries.milestoneProgress) {
-            milestones.update(with: countedEntries.milestoneProgress)
-            if !profile.isOn(.lantern) { milestones.justEarned = nil }
-        }
         // Widgets get streak days and names only, never anything written.
+        // Reminders are planned from the same days, so they're re-planned too.
         .task(id: widgetSnapshot) {
             WidgetSync.publish(widgetSnapshot)
+            ReminderScheduler.apply(profile, snapshot: widgetSnapshot)
+        }
+        // The lantern reacts to the first entry of the day, once you're back
+        // on the journal (not while you're still writing).
+        .onChange(of: lanternState) { old, new in
+            guard profile.isOn(.lantern), let event = LanternEvent(from: old, to: new) else { return }
+            pendingLanternEvent = event
+            if path.isEmpty { showPendingLanternEvent() }
+        }
+        .onChange(of: path.isEmpty) { _, isEmpty in
+            if isEmpty { showPendingLanternEvent() }
         }
         .overlay(alignment: .bottom) {
-            if let milestone = milestones.justEarned, profile.isOn(.lantern) {
-                BadgeToast(milestone: milestone)
+            if let event = lanternEvent {
+                LanternToast(event: event, lantern: lanternState, lanternName: profile.displayLanternName)
                     .padding(.bottom, 96)   // above the search field
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .allowsHitTesting(false)   // never blocks a tap
-                    .task(id: milestone) {
+                    .task(id: event) {
                         try? await Task.sleep(for: .seconds(3))
-                        withAnimation { milestones.justEarned = nil }
+                        withAnimation { lanternEvent = nil }
                     }
             }
         }
-        .animation(.spring(duration: 0.4), value: milestones.justEarned)
-        .sensoryFeedback(.success, trigger: milestones.justEarned) { _, new in new != nil }
+        .animation(.spring(duration: 0.45, bounce: 0.2), value: lanternEvent)
+        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.7), trigger: lanternEvent) { _, new in new != nil }
+    }
+
+    private var lanternState: LanternState {
+        LanternState(writtenDays: countedEntries.countedForStreaks)
+    }
+
+    private func showPendingLanternEvent() {
+        guard let event = pendingLanternEvent else { return }
+        pendingLanternEvent = nil
+        Task {
+            // Let the navigation pop finish first.
+            try? await Task.sleep(for: .milliseconds(450))
+            lanternEvent = event
+        }
     }
 
     private var widgetSnapshot: WidgetSnapshot {
         WidgetSync.snapshot(entries: countedEntries, profile: profile)
     }
 
-    /// Entries that count for badges, streaks and widgets: leaves out one just
+    /// Entries that count for the lantern, streaks and widgets: leaves out one just
     /// started from a template or question until something is written in it.
     private var countedEntries: [JournalEntry] {
         guard let freshEntry, let freshText else { return entries }
@@ -303,7 +328,6 @@ private struct EntryRow: View {
     container.mainContext.insert(JournalEntry(text: "Exams next week.\nFeeling a bit nervous but prepared."))
     return JournalListView()
         .environment(AppLock())
-        .environment(MilestoneStore())
         .environment(UserProfile())
         .environment(AppRouter())
         .modelContainer(container)

@@ -25,7 +25,7 @@ nonisolated enum HelperFeature: String, CaseIterable, Codable, Identifiable, Sen
         case .moodSuggestions: String(localized: "Mood suggestions")
         case .reflectionPrompts: String(localized: "Reflection questions")
         case .weeklyLookBack: String(localized: "Weekly look back")
-        case .lantern: String(localized: "Lantern and badges")
+        case .lantern: String(localized: "Lantern companion")
         }
     }
 
@@ -34,7 +34,7 @@ nonisolated enum HelperFeature: String, CaseIterable, Codable, Identifiable, Sen
         case .moodSuggestions: String(localized: "Suggests a mood for each entry. You can always change it.")
         case .reflectionPrompts: String(localized: "Offers a few questions when you want a nudge.")
         case .weeklyLookBack: String(localized: "A short, kind summary of each week in Insights.")
-        case .lantern: String(localized: "A lantern that glows as you write, and small badges along the way.")
+        case .lantern: String(localized: "A lantern that grows as you write. Skip a day and it just gets sleepy, it never goes out.")
         }
     }
 

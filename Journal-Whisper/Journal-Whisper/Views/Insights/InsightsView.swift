@@ -12,7 +12,6 @@ import SwiftData
 struct InsightsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.summaryEngine) private var summaryEngine
-    @Environment(MilestoneStore.self) private var milestones
     @Environment(UserProfile.self) private var profile
     @Query(
         filter: #Predicate<JournalEntry> { $0.deletedAt == nil },
@@ -51,7 +50,7 @@ struct InsightsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 let streak = StreakCalculator(calendar: calendar).summary(entryDates: streakDates)
                 if profile.isOn(.lantern) {
-                    CompanionCard(daysThisWeek: streak.daysThisWeek, store: milestones, lanternName: profile.displayLanternName)
+                    CompanionCard(lantern: LanternState(writtenDays: streakDates), lanternName: profile.displayLanternName)
                 }
                 StreakCard(
                     summary: streak,
@@ -207,7 +206,6 @@ struct InsightsView: View {
         container.mainContext.insert(entry)
     }
     return NavigationStack { InsightsView() }
-        .environment(MilestoneStore())
         .environment(UserProfile())
         .modelContainer(container)
 }

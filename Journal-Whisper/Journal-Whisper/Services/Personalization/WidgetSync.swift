@@ -37,7 +37,8 @@ enum WidgetSync {
             goals: profile.goals,
             showsLantern: profile.isOn(.lantern),
             recentDays: recent,
-            streakAtLastEntry: streak
+            streakAtLastEntry: streak,
+            totalDaysWritten: days.count
         )
     }
 

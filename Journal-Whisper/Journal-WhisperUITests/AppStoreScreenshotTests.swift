@@ -58,7 +58,7 @@ final class AppStoreScreenshotTests: XCTestCase {
 
         // The personalised journal with the Today card.
         XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 10))
-        sleep(5)   // let any badge celebration pass
+        sleep(5)   // let any lantern reaction pass
         screenshot("01 Journal")
 
         // A new entry with on-device reflection prompts.

@@ -11,15 +11,6 @@ import SwiftData
 @main
 struct Journal_WhisperApp: App {
     @State private var appLock = AppLock()
-    @State private var milestones: MilestoneStore = {
-        #if DEBUG
-        // UI tests start each run with no badges.
-        if ProcessInfo.processInfo.arguments.contains("-uiTesting") {
-            return MilestoneStore(defaults: UserDefaults(suiteName: "uiTesting.\(UUID().uuidString)")!)
-        }
-        #endif
-        return MilestoneStore()
-    }()
     @State private var profile: UserProfile = {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-uiTesting") {
@@ -69,13 +60,14 @@ struct Journal_WhisperApp: App {
         #if DEBUG
         DebugSeed.redirectLogIfRequested()
         #endif
+        // Badges were replaced by the growing lantern in 1.1; drop what 1.0 stored.
+        UserDefaults.standard.removeObject(forKey: "earnedMilestones")
     }
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environment(appLock)
-                .environment(milestones)
                 .environment(profile)
                 .environment(router)
                 .onOpenURL { router.open($0) }

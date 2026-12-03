@@ -12,6 +12,7 @@ import Combine
 struct TodayCard: View {
     let profile: UserProfile
     let streak: StreakSummary
+    let lantern: LanternState
     let memory: Memory?
     let onWrite: (String?) -> Void
     let onTemplate: (EntryTemplate) -> Void
@@ -26,20 +27,7 @@ struct TodayCard: View {
     @State private var now = Date.now
 
     private var prompt: String { DailyPrompt.prompt(for: now, goals: profile.goals) }
-    private var brightness: Double { 0.1 + 0.9 * Double(min(streak.daysThisWeek, 7)) / 7 }
-
-    private var status: String {
-        let lantern = profile.displayLanternName
-        if streak.wroteToday {
-            return streak.current > 1
-                ? String(localized: "\(lantern) is glowing: \(streak.current) days in a row.")
-                : String(localized: "\(lantern) is glowing. You wrote today.")
-        }
-        if streak.current > 0 {
-            return String(localized: "Write today to keep your \(streak.current)-day glow going.")
-        }
-        return String(localized: "\(lantern) is waiting for today's first page.")
-    }
+    private var status: String { lantern.message(lanternName: profile.displayLanternName) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -62,7 +50,8 @@ struct TodayCard: View {
     private var header: some View {
         HStack(spacing: 12) {
             if profile.isOn(.lantern) {
-                LanternView(brightness: brightness, size: 72)
+                LanternView(state: lantern, size: 72)
+                    .animation(.easeInOut(duration: 0.8), value: lantern)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(Greeting.text(for: now, name: profile.name))

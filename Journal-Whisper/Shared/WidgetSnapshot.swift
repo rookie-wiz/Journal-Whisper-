@@ -19,6 +19,8 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
     var recentDays: [Date] = []
     /// The streak as of the most recent entry day.
     var streakAtLastEntry: Int = 0
+    /// Distinct days with an entry, ever: how big the lantern has grown.
+    var totalDaysWritten: Int = 0
 
     static let placeholder = WidgetSnapshot(lanternName: "Lumi", streakAtLastEntry: 0)
 
@@ -53,6 +55,24 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
             }
         }
         return Status(wroteToday: wroteToday, streak: streak, daysThisWeek: week.filter { $0 }.count, week: week)
+    }
+
+    /// The lantern at `now`, which may be days after the app last ran.
+    func lantern(at now: Date, calendar: Calendar = .current) -> LanternState {
+        let today = calendar.startOfDay(for: now)
+        let latest = recentDays.map(calendar.startOfDay(for:)).filter { $0 <= today }.max()
+        let gap: Int?
+        if let latest {
+            gap = calendar.dateComponents([.day], from: latest, to: today).day
+        } else {
+            // Wrote before, but not in the last two weeks.
+            gap = totalDaysWritten > 0 ? 14 : nil
+        }
+        return LanternState(
+            daysWritten: totalDaysWritten,
+            streak: status(at: now, calendar: calendar).streak,
+            daysSinceLastEntry: gap
+        )
     }
 
     var displayLanternName: String {
