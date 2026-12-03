@@ -129,7 +129,7 @@ nonisolated struct LanternState: Equatable, Sendable {
 // Everything the lantern says lives here, so it's easy to rewrite in your own
 // voice. None of it ever includes anything from the journal.
 
-extension LanternState.Stage {
+nonisolated extension LanternState.Stage {
     var name: String {
         switch self {
         case .spark: String(localized: "Spark")
@@ -141,7 +141,7 @@ extension LanternState.Stage {
     }
 }
 
-extension LanternState {
+nonisolated extension LanternState {
     /// One line about how the lantern is doing right now.
     func message(lanternName: String) -> String {
         if daysWritten == 0 {
@@ -185,7 +185,7 @@ nonisolated enum LanternEvent: Equatable, Sendable {
     /// of a day reacts; more entries the same day, edits and restores don't.
     init?(from old: LanternState, to new: LanternState) {
         guard new.daysSinceLastEntry == 0, old.daysSinceLastEntry != 0 else { return nil }
-        if new.stage > old.stage, new.stage != .spark {
+        if new.stage > old.stage {
             self = .grew(new.stage)
         } else if let gap = old.daysSinceLastEntry, gap >= 2 {
             self = .welcomeBack

@@ -11,7 +11,6 @@ import Combine
 
 struct TodayCard: View {
     let profile: UserProfile
-    let streak: StreakSummary
     let lantern: LanternState
     let memory: Memory?
     let onWrite: (String?) -> Void

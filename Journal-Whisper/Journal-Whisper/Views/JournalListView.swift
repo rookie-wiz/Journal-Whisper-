@@ -74,7 +74,6 @@ struct JournalListView: View {
                     if searchText.isEmpty {
                         TodayCard(
                             profile: profile,
-                            streak: StreakCalculator().summary(entryDates: countedEntries.countedForStreaks),
                             lantern: lanternState,
                             memory: entries.memory(),
                             onWrite: { prompt in addEntry(starting: prompt.map { "\($0)\n" }) },
@@ -229,6 +228,7 @@ struct JournalListView: View {
             // Let the navigation pop finish first.
             try? await Task.sleep(for: .milliseconds(450))
             lanternEvent = event
+            AccessibilityNotification.Announcement(event.title(lanternName: profile.displayLanternName)).post()
         }
     }
 

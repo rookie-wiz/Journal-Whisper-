@@ -156,3 +156,29 @@ struct LanternReminderTests {
         #expect(reminders.dropFirst().allSatisfy { $0.lantern.streak == 0 })
     }
 }
+
+struct LanternWidgetSnapshotTests {
+
+    @Test func snapshotFrom1_0StillDecodes() throws {
+        // Saved by 1.0, before the lantern knew its total days.
+        let old = WidgetSnapshot(name: "Sam", lanternName: "Lumi", recentDays: [date(2026, 12, 2), date(2026, 12, 1)],
+                                 streakAtLastEntry: 2)
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(old)) as! [String: Any]
+        json.removeValue(forKey: "totalDaysWritten")
+        let decoded = try JSONDecoder().decode(WidgetSnapshot.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(decoded.name == "Sam")
+        // Falls back to the recent days it does know about.
+        let lantern = decoded.lantern(at: date(2026, 12, 3), calendar: calendar)
+        #expect(lantern == LanternState(daysWritten: 2, streak: 2, daysSinceLastEntry: 1))
+    }
+
+    @Test func widgetLanternDimsWhileTheAppIsClosed() {
+        let snapshot = WidgetSnapshot(recentDays: [date(2026, 12, 1)], streakAtLastEntry: 1, totalDaysWritten: 9)
+        #expect(snapshot.lantern(at: date(2026, 12, 1), calendar: calendar).mood == .glowing)
+        #expect(snapshot.lantern(at: date(2026, 12, 4), calendar: calendar).mood == .sleepy)
+        // Older than the two weeks the widget is told about: resting, never out.
+        let away = WidgetSnapshot(recentDays: [], totalDaysWritten: 9).lantern(at: date(2026, 12, 30), calendar: calendar)
+        #expect(away.mood == .resting && away.stage == .lantern)
+        #expect(away.brightness == LanternState.minimumBrightness)
+    }
+}

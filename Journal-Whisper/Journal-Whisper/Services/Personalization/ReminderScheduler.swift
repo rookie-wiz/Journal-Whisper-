@@ -175,21 +175,29 @@ enum ReminderScheduler {
         return content
     }
 
+    /// Rendered pictures, so re-planning on every unlock doesn't redraw them.
+    private static var pictures: [String: Data] = [:]
+
     /// The lantern's face as a small picture for the notification.
     private static func picture(of lantern: LanternState) -> UNNotificationAttachment? {
-        let renderer = ImageRenderer(content:
-            LanternView(state: lantern, size: 180)
-                .padding(10)
-                .background(Theme.background)
-        )
-        renderer.scale = 3
-        guard let data = renderer.uiImage?.pngData() else { return nil }
+        let key = "\(lantern.stage.rawValue)-\(lantern.mood.rawValue)-\(Int(lantern.brightness * 100))"
+        if pictures[key] == nil {
+            let renderer = ImageRenderer(content:
+                LanternView(state: lantern, size: 180)
+                    .padding(10)
+                    .background(Theme.background)
+            )
+            renderer.scale = 3
+            pictures[key] = renderer.uiImage?.pngData()
+        }
+        guard let data = pictures[key] else { return nil }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("lantern-\(UUID().uuidString).png")
         do {
             try data.write(to: url)
             // The system moves the file into its own store.
             return try UNNotificationAttachment(identifier: "lantern", url: url)
         } catch {
+            try? FileManager.default.removeItem(at: url)
             return nil
         }
     }
