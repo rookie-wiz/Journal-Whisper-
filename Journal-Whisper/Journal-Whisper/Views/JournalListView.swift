@@ -39,6 +39,8 @@ struct JournalListView: View {
     @State private var pendingLanternEvent: LanternEvent?
     /// The reaction showing now.
     @State private var lanternEvent: LanternEvent?
+    /// The lantern, full screen.
+    @State private var lanternScreen: LanternPresentation?
 
     private var filteredEntries: [JournalEntry] {
         let query = searchText.trimmingCharacters(in: .whitespaces)
@@ -78,7 +80,8 @@ struct JournalListView: View {
                             memory: entries.memory(),
                             onWrite: { prompt in addEntry(starting: prompt.map { "\($0)\n" }) },
                             onTemplate: { addEntry(starting: $0.starterText) },
-                            onOpenMemory: { path.append(.entry($0)) }
+                            onOpenMemory: { path.append(.entry($0)) },
+                            onOpenLantern: { lanternScreen = LanternPresentation() }
                         )
                     }
                 } footer: {
@@ -213,6 +216,10 @@ struct JournalListView: View {
                     }
             }
         }
+        .fullScreenCover(item: $lanternScreen) { presentation in
+            LanternScreen(lantern: lanternState, lanternName: profile.displayLanternName,
+                          presentation: presentation)
+        }
         .animation(.spring(duration: 0.45, bounce: 0.2), value: lanternEvent)
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.7), trigger: lanternEvent) { _, new in new != nil }
     }
@@ -227,6 +234,12 @@ struct JournalListView: View {
         Task {
             // Let the navigation pop finish first.
             try? await Task.sleep(for: .milliseconds(450))
+            // Growing into a new stage gets the whole screen.
+            if case .grew(let stage) = event {
+                let previous = LanternState.Stage(rawValue: stage.rawValue - 1) ?? .spark
+                lanternScreen = LanternPresentation(growsFrom: previous, celebrating: true)
+                return
+            }
             lanternEvent = event
             AccessibilityNotification.Announcement(event.title(lanternName: profile.displayLanternName)).post()
         }

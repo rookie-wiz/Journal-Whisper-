@@ -16,6 +16,7 @@ struct TodayCard: View {
     let onWrite: (String?) -> Void
     let onTemplate: (EntryTemplate) -> Void
     let onOpenMemory: (JournalEntry) -> Void
+    var onOpenLantern: () -> Void = {}
 
     /// An earlier entry worth looking back on.
     struct Memory {
@@ -49,8 +50,14 @@ struct TodayCard: View {
     private var header: some View {
         HStack(spacing: 12) {
             if profile.isOn(.lantern) {
-                LanternView(state: lantern, size: 72)
-                    .animation(.easeInOut(duration: 0.8), value: lantern)
+                Button(action: onOpenLantern) {
+                    LanternView(state: lantern, size: 72)
+                        .animation(.easeInOut(duration: 0.8), value: lantern)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "Open \(profile.displayLanternName)"))
+                .accessibilityHint(String(localized: "Shows your lantern full screen"))
+                .accessibilityIdentifier("openLantern")
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(Greeting.text(for: now, name: profile.name))
@@ -63,9 +70,10 @@ struct TodayCard: View {
                     .foregroundStyle(Theme.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            .accessibilityElement(children: .combine)
             Spacer(minLength: 0)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 
     private var questionCard: some View {

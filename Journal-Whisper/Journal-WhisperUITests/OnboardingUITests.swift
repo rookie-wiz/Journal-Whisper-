@@ -135,4 +135,31 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(card.label.contains("2 more writing days"), card.label)
         screenshot("Insights companion")
     }
+
+    @MainActor
+    func testLanternOpensFullScreenAndGrows() throws {
+        app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-mockAI", "-seedActive", "0", "-seedDeleted", "0", "-seedShowcase"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 10))
+
+        app.buttons["openLantern"].tap()
+        let screen = app.descendants(matching: .any)["lanternScreen"].firstMatch
+        XCTAssertTrue(screen.waitForExistence(timeout: 5))
+        screenshot("Lantern full screen, growing")
+        sleep(5)   // let it grow to its stage
+        screenshot("Lantern full screen, grown")
+
+        app.buttons["lanternScreenDone"].tap()
+        XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 5))
+
+        // From the Insights card too.
+        app.buttons["Insights"].tap()
+        let card = app.descendants(matching: .any)["companionCard"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        card.tap()
+        XCTAssertTrue(screen.waitForExistence(timeout: 5))
+        app.buttons["lanternScreenClose"].tap()
+        XCTAssertTrue(app.navigationBars["Insights"].waitForExistence(timeout: 5))
+    }
 }

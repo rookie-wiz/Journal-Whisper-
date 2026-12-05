@@ -29,6 +29,7 @@ struct InsightsView: View {
     /// Any date inside the period being shown.
     @State private var anchor: Date = .now
     @State private var showsDailyList = false
+    @State private var lanternScreen: LanternPresentation?
     /// Created on appear, once the environment's engine is available.
     @State private var summary: WeeklySummaryCoordinator?
 
@@ -50,7 +51,18 @@ struct InsightsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 let streak = StreakCalculator(calendar: calendar).summary(entryDates: streakDates)
                 if profile.isOn(.lantern) {
-                    CompanionCard(lantern: LanternState(writtenDays: streakDates), lanternName: profile.displayLanternName)
+                    Button {
+                        lanternScreen = LanternPresentation()
+                    } label: {
+                        CompanionCard(lantern: LanternState(writtenDays: streakDates), lanternName: profile.displayLanternName)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(String(localized: "Shows your lantern full screen"))
+                    .accessibilityIdentifier("companionCard")
+                    .fullScreenCover(item: $lanternScreen) { presentation in
+                        LanternScreen(lantern: LanternState(writtenDays: streakDates),
+                                      lanternName: profile.displayLanternName, presentation: presentation)
+                    }
                 }
                 StreakCard(
                     summary: streak,
