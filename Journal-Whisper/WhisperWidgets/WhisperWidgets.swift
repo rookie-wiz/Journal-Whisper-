@@ -66,7 +66,7 @@ struct LanternWidget: Widget {
                 .widgetURL(DeepLink.newEntry().url)
         }
         .configurationDisplayName("Lantern")
-        .description("Your lantern glows with the days you write this week.")
+        .description("Your lantern grows as you write, and gets sleepy when you don’t.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -76,7 +76,7 @@ struct LanternWidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     private var status: WidgetSnapshot.Status { entry.status }
-    private var brightness: Double { 0.1 + 0.9 * Double(min(status.daysThisWeek, 7)) / 7 }
+    private var lantern: LanternState { entry.snapshot.lantern(at: entry.date) }
 
     private var headline: String {
         if status.streak > 1 { return String(localized: "\(status.streak)-day glow") }
@@ -93,7 +93,7 @@ struct LanternWidgetView: View {
     private var art: some View {
         Group {
             if entry.snapshot.showsLantern {
-                LanternView(brightness: brightness, size: 72)
+                LanternView(state: lantern, size: 72)
             } else {
                 Image(systemName: "book.closed.fill")
                     .font(.system(size: 38))

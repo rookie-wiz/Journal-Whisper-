@@ -2,113 +2,69 @@
 //  CompanionCard.swift
 //  Journal-Whisper
 //
-//  The lantern in Insights, glowing with this week's writing days, and the
-//  badge shelf. Unearned badges are shown softly as "not yet", never as missing.
+//  The lantern in Insights: how big it has grown, how it's feeling today, and
+//  how close it is to growing again. No badges, points or levels to chase.
 //
 
 import SwiftUI
 
 struct CompanionCard: View {
-    let daysThisWeek: Int
-    let store: MilestoneStore
+    let lantern: LanternState
     var lanternName = String(localized: "Your lantern")
 
-    private var brightness: Double { 0.1 + 0.9 * Double(min(daysThisWeek, 7)) / 7 }
-
-    private var message: String {
-        switch daysThisWeek {
-        case 0: String(localized: "Write today and your lantern will start to glow.")
-        case 1: String(localized: "Glowing from 1 day of writing this week.")
-        case 7: String(localized: "Glowing brightly: you wrote every day this week.")
-        default: String(localized: "Glowing from \(daysThisWeek) days of writing this week.")
-        }
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 14) {
-                LanternView(brightness: brightness, size: 110)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(lanternName)
-                        .font(.system(.headline, design: .rounded, weight: .heavy))
-                    Text(message)
-                        .font(.system(.subheadline, design: .rounded))
+        HStack(spacing: 14) {
+            LanternView(state: lantern, size: 110)
+                .animation(.easeInOut(duration: 0.8), value: lantern)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(lanternName)
+                    .font(.system(.headline, design: .rounded, weight: .heavy))
+                Text(lantern.stage.name)
+                    .font(.system(.caption, design: .rounded, weight: .heavy))
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityIdentifier("lanternStage")
+                Text(lantern.message(lanternName: lanternName))
+                    .font(.system(.subheadline, design: .rounded))
+                    .foregroundStyle(Theme.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("lanternMessage")
+                if let growth = lantern.growthMessage {
+                    Text(growth)
+                        .font(.system(.footnote, design: .rounded))
                         .foregroundStyle(Theme.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("lanternMessage")
                 }
             }
-            .accessibilityElement(children: .combine)
-
-            Text("Badges")
-                .font(.system(.subheadline, design: .rounded, weight: .heavy))
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
-                ForEach(Milestone.allCases) { milestone in
-                    BadgeView(milestone: milestone, earned: store.isEarned(milestone))
-                }
-            }
-            .accessibilityIdentifier("badgeShelf")
+            Spacer(minLength: 0)
         }
         .foregroundStyle(Theme.ink)
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.surface, in: .rect(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.border, lineWidth: 2))
-        .accessibilityElement(children: .contain)
+        .accessibilityElement(children: .combine)
         .accessibilityIdentifier("companionCard")
     }
 }
 
-struct BadgeView: View {
-    let milestone: Milestone
-    let earned: Bool
-    var compact = false
-    var showsTitle = true
+/// A short reaction from the lantern after the first entry of the day.
+struct LanternToast: View {
+    let event: LanternEvent
+    let lantern: LanternState
+    let lanternName: String
 
-    var body: some View {
-        VStack(spacing: 6) {
-            ZStack {
-                Circle()
-                    .fill(earned ? Theme.glow : Theme.background)
-                    .overlay(Circle().strokeBorder(earned ? Theme.outline : Theme.border,
-                                                   style: StrokeStyle(lineWidth: 3, dash: earned ? [] : [5, 4])))
-                Image(systemName: milestone.symbol)
-                    .font(.system(size: compact ? 18 : 20, weight: .bold))
-                    .foregroundStyle(earned ? Theme.outline : Theme.inkSecondary.opacity(0.6))
-            }
-            .frame(width: compact ? 48 : 54, height: compact ? 48 : 54)
-            if showsTitle {
-                Text(milestone.title)
-                    .font(.system(.caption, design: .rounded, weight: .heavy))
-                    .foregroundStyle(earned ? Theme.ink : Theme.inkSecondary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(milestone.title)
-        .accessibilityValue(earned ? String(localized: "Earned. \(milestone.detail)") : String(localized: "Not yet. \(milestone.detail)"))
-        .accessibilityIdentifier("badge-\(milestone.rawValue)")
-    }
-}
-
-/// A short, gentle celebration when a badge is earned.
-struct BadgeToast: View {
-    let milestone: Milestone
+    @State private var reaction = 0
 
     var body: some View {
         HStack(spacing: 12) {
-            BadgeView(milestone: milestone, earned: true, compact: true, showsTitle: false)
-                .frame(width: 52)
+            LanternView(state: lantern, size: 60, reaction: reaction)
             VStack(alignment: .leading, spacing: 2) {
-                Text("New badge · \(milestone.title)")
-                    .font(.system(.caption, design: .rounded, weight: .heavy))
-                    .foregroundStyle(Theme.inkSecondary)
-                Text(milestone.detail)
-                    .font(.system(.subheadline, design: .rounded, weight: .bold))
+                Text(event.title(lanternName: lanternName))
+                    .font(.system(.subheadline, design: .rounded, weight: .heavy))
                     .foregroundStyle(Theme.ink)
+                Text(event.detail(lanternName: lanternName))
+                    .font(.system(.footnote, design: .rounded))
+                    .foregroundStyle(Theme.inkSecondary)
             }
             Spacer(minLength: 0)
         }
@@ -117,15 +73,21 @@ struct BadgeToast: View {
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.border, lineWidth: 2))
         .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
         .padding(.horizontal, 16)
+        .task {
+            // Once it has slid in.
+            try? await Task.sleep(for: .milliseconds(250))
+            reaction += 1
+        }
         .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("badgeToast")
+        .accessibilityIdentifier("lanternToast")
     }
 }
 
 #Preview {
     VStack {
-        CompanionCard(daysThisWeek: 3, store: MilestoneStore(defaults: UserDefaults(suiteName: "preview")!))
-        BadgeToast(milestone: .threeDays)
+        CompanionCard(lantern: .init(daysWritten: 5, streak: 3, daysSinceLastEntry: 0))
+        CompanionCard(lantern: .init(daysWritten: 20, streak: 0, daysSinceLastEntry: 3))
+        LanternToast(event: .lit(streak: 3), lantern: .init(daysWritten: 5, streak: 3, daysSinceLastEntry: 0), lanternName: "Lumi")
     }
     .padding()
     .background(Theme.background)

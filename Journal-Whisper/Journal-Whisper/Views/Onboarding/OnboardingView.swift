@@ -460,26 +460,19 @@ private struct LanternPage: View {
         PageLayout(
             title: String(localized: "Your lantern grows with you"),
             message: profile.isOn(.lantern)
-                ? String(localized: "Each day you write, your lantern glows a little brighter. Along the way you'll collect small badges, and they're yours to keep. Missed a day? Nothing is lost.")
-                : String(localized: "You've turned the lantern and badges off, so your journal stays quiet and simple. You can switch them on any time in Personalize.")
+                ? String(localized: "Each day you write, your lantern grows a little and glows brighter. Skip a day and it just gets sleepy. It never goes out, and it never shrinks.")
+                : String(localized: "You've turned the lantern off, so your journal stays quiet and simple. You can switch it on any time in Personalize.")
         ) {
             VStack(alignment: .leading, spacing: 8) {
                 SpeechBubble(text: bubble)
                 HStack(alignment: .bottom, spacing: 4) {
-                    LanternView(brightness: 0.1, showsFace: false, size: 84)
-                    LanternView(brightness: 0.5, showsFace: false, size: 104)
-                    LanternView(brightness: 1, size: 128)
+                    LanternView(state: .init(daysWritten: 1, streak: 0, daysSinceLastEntry: 3), size: 84)
+                    LanternView(state: .init(daysWritten: 7, streak: 1, daysSinceLastEntry: 1), size: 104)
+                    LanternView(state: .init(daysWritten: 30, streak: 7, daysSinceLastEntry: 0), size: 128)
                 }
                 .frame(maxWidth: .infinity)
             }
         } detail: {
-            if profile.isOn(.lantern) {
-                HStack(spacing: 10) {
-                    ForEach([Milestone.firstEntry, .threeDays, .sevenDays]) { milestone in
-                        BadgeView(milestone: milestone, earned: true, compact: true)
-                    }
-                }
-            }
             Text("You can add widgets to your Home Screen and Lock Screen for today's question and your lantern. They never show what you write.")
                 .font(.system(.footnote, design: .rounded))
                 .foregroundStyle(Theme.inkSecondary)

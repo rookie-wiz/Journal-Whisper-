@@ -94,6 +94,7 @@ struct EntryEditorView: View {
         .fontDesign(.rounded)
         .sheet(isPresented: $isPickingMood) {
             MoodPickerSheet(entry: entry)
+                .hiddenInAppSwitcher()
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

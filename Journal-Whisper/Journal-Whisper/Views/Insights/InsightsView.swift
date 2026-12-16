@@ -12,7 +12,6 @@ import SwiftData
 struct InsightsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.summaryEngine) private var summaryEngine
-    @Environment(MilestoneStore.self) private var milestones
     @Environment(UserProfile.self) private var profile
     @Query(
         filter: #Predicate<JournalEntry> { $0.deletedAt == nil },
@@ -30,6 +29,7 @@ struct InsightsView: View {
     /// Any date inside the period being shown.
     @State private var anchor: Date = .now
     @State private var showsDailyList = false
+    @State private var lanternScreen: LanternPresentation?
     /// Created on appear, once the environment's engine is available.
     @State private var summary: WeeklySummaryCoordinator?
 
@@ -51,7 +51,18 @@ struct InsightsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 let streak = StreakCalculator(calendar: calendar).summary(entryDates: streakDates)
                 if profile.isOn(.lantern) {
-                    CompanionCard(daysThisWeek: streak.daysThisWeek, store: milestones, lanternName: profile.displayLanternName)
+                    Button {
+                        lanternScreen = LanternPresentation()
+                    } label: {
+                        CompanionCard(lantern: LanternState(writtenDays: streakDates), lanternName: profile.displayLanternName)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(String(localized: "Shows your lantern full screen"))
+                    .accessibilityIdentifier("companionCard")
+                    .fullScreenCover(item: $lanternScreen) { presentation in
+                        LanternScreen(lantern: LanternState(writtenDays: streakDates),
+                                      lanternName: profile.displayLanternName, presentation: presentation)
+                    }
                 }
                 StreakCard(
                     summary: streak,
@@ -207,7 +218,6 @@ struct InsightsView: View {
         container.mainContext.insert(entry)
     }
     return NavigationStack { InsightsView() }
-        .environment(MilestoneStore())
         .environment(UserProfile())
         .modelContainer(container)
 }

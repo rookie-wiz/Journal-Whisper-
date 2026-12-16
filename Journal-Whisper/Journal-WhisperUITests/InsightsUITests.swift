@@ -37,7 +37,7 @@ final class InsightsUITests: XCTestCase {
         app.launchArguments = ["-uiTesting", "-mockAI", "-seedActive", "0", "-seedDeleted", "0", "-seedWeek"]
         app.launch()
         XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 10))
-        sleep(4)   // let the badge celebration pass
+        sleep(4)   // let the lantern reaction pass
         screenshot("Journal list")
         app.entryRows.element(boundBy: 0).tap()
         XCTAssertTrue(app.buttons["moodChip"].waitForExistence(timeout: 5))

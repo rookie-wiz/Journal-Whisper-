@@ -2,7 +2,7 @@
 //  OnboardingUITests.swift
 //  Journal-WhisperUITests
 //
-//  First-run onboarding, and the first badge celebration.
+//  First-run onboarding, and the lantern's first reaction.
 //
 
 import XCTest
@@ -109,7 +109,7 @@ final class OnboardingUITests: XCTestCase {
     }
 
     @MainActor
-    func testFirstBadgeIsCelebratedAndShownInInsights() throws {
+    func testLanternReactsToFirstEntryAndShowsInInsights() throws {
         app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-mockAI", "-seedActive", "0", "-seedDeleted", "0"]
         app.launch()
@@ -119,18 +119,47 @@ final class OnboardingUITests: XCTestCase {
         let text = app.descendants(matching: .any)["entryText"].firstMatch
         XCTAssertTrue(text.waitForExistence(timeout: 5))
         text.typeText("First page in my new journal.")
+        // No reaction while still writing.
+        XCTAssertFalse(app.descendants(matching: .any)["lanternToast"].firstMatch.exists)
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
-        let toast = app.descendants(matching: .any)["badgeToast"].firstMatch
+        let toast = app.descendants(matching: .any)["lanternToast"].firstMatch
         XCTAssertTrue(toast.waitForExistence(timeout: 5))
-        XCTAssertTrue(toast.label.contains("First page") && toast.label.contains("Wrote your first entry"), toast.label)
-        screenshot("Badge toast")
+        XCTAssertTrue(toast.label.contains("glowing"), toast.label)
+        screenshot("Lantern reaction")
 
         app.buttons["Insights"].tap()
-        let badge = app.descendants(matching: .any)["badge-firstEntry"].firstMatch
-        XCTAssertTrue(badge.waitForExistence(timeout: 5))
-        XCTAssertTrue((badge.value as? String ?? "").hasPrefix("Earned"))
-        XCTAssertTrue((app.descendants(matching: .any)["badge-sevenDays"].firstMatch.value as? String ?? "").hasPrefix("Not yet"))
+        let card = app.descendants(matching: .any)["companionCard"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        XCTAssertTrue(card.label.contains("Spark"), card.label)
+        XCTAssertTrue(card.label.contains("2 more writing days"), card.label)
         screenshot("Insights companion")
+    }
+
+    @MainActor
+    func testLanternOpensFullScreenAndGrows() throws {
+        app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-mockAI", "-seedActive", "0", "-seedDeleted", "0", "-seedShowcase"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 10))
+
+        app.buttons["openLantern"].tap()
+        let screen = app.descendants(matching: .any)["lanternScreen"].firstMatch
+        XCTAssertTrue(screen.waitForExistence(timeout: 5))
+        screenshot("Lantern full screen, growing")
+        sleep(5)   // let it grow to its stage
+        screenshot("Lantern full screen, grown")
+
+        app.buttons["lanternScreenDone"].tap()
+        XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 5))
+
+        // From the Insights card too.
+        app.buttons["Insights"].tap()
+        let card = app.descendants(matching: .any)["companionCard"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        card.tap()
+        XCTAssertTrue(screen.waitForExistence(timeout: 5))
+        app.buttons["lanternScreenClose"].tap()
+        XCTAssertTrue(app.navigationBars["Insights"].waitForExistence(timeout: 5))
     }
 }

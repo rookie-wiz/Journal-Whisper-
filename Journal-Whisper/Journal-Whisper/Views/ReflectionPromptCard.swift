@@ -137,6 +137,7 @@ struct SupportCard: View {
                         }
                     }
             }
+            .hiddenInAppSwitcher()
         }
     }
 }
