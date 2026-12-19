@@ -70,6 +70,11 @@ struct InsightsView: View {
                     writtenDays: Set(streakDates.map(weeks.day(of:)))
                 )
 
+                if profile.isOn(.progress) {
+                    ProgressCard(items: WidgetSync.snapshot(entries: entries, profile: profile, calendar: calendar)
+                        .progressItems(at: .now, calendar: calendar))
+                }
+
                 Picker("Period", selection: $span) {
                     ForEach(Span.allCases) { Text($0.title).tag($0) }
                 }
@@ -117,6 +122,12 @@ struct InsightsView: View {
                     } else {
                         MoodFrequencyChart(stats: stats)
                     }
+                }
+
+                if profile.isOn(.progress) {
+                    let journey = entries.journeyStats
+                    BadgeShelf(stats: journey)
+                    KeepsakeShelf(stats: journey, lanternName: profile.displayLanternName)
                 }
             }
             .padding()

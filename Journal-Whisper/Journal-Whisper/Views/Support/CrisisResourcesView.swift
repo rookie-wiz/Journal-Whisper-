@@ -17,6 +17,7 @@ struct CrisisResourcesView: View {
 
     var body: some View {
         List {
+            Group {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("You're not alone", systemImage: "heart.fill")
@@ -72,7 +73,10 @@ struct CrisisResourcesView: View {
             } footer: {
                 Text("Journal Whisper can't contact anyone for you and never sends what you write anywhere. Helplines checked \(CrisisResources.lastChecked).")
             }
+            }
+            .listRowBackground(Theme.surface)
         }
+        .themedList()
         .navigationTitle("Get Support")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("crisisResources")

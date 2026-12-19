@@ -93,7 +93,7 @@ final class AppStoreScreenshotTests: XCTestCase {
         // Scroll down to the weekly summary and mood charts.
         let chart = app.descendants(matching: .any)["moodFrequencyChart"].firstMatch
         app.swipeUp()
-        for _ in 0..<3 where !(chart.exists && chart.isHittable) { app.swipeUp() }
+        for _ in 0..<5 where !(chart.exists && chart.isHittable) { app.swipeUp() }
         screenshot("05 Weekly summary")
     }
 }

@@ -2,7 +2,7 @@
 //  SupportUITests.swift
 //  Journal-WhisperUITests
 //
-//  The crisis-resources screen, from the journal menu and from the support card.
+//  The crisis-resources screen, from Settings and from the support card.
 //
 
 import XCTest
@@ -22,20 +22,9 @@ final class SupportUITests: XCTestCase {
         app.descendants(matching: .any)[identifier].firstMatch
     }
 
-    /// `.secondaryAction` items live in the overflow menu.
-    private func openMenuItem(_ title: String) {
-        if !app.buttons[title].exists {
-            let bar = app.navigationBars["Journal"]
-            bar.buttons.element(boundBy: bar.buttons.count - 1).tap()
-        }
-        XCTAssertTrue(app.buttons[title].waitForExistence(timeout: 5))
-        app.buttons[title].tap()
-    }
-
     @MainActor
-    func testGetSupportFromMenu() throws {
-        openMenuItem("Get Support")
-        XCTAssertTrue(app.navigationBars["Get Support"].waitForExistence(timeout: 5))
+    func testGetSupportFromSettings() throws {
+        app.openFromSettings("Get Support")
         XCTAssertTrue(app.staticTexts["You're not alone"].waitForExistence(timeout: 5))
         // SwiftUI Links appear as links, not buttons: look them up by identifier.
         XCTAssertTrue(element("findAHelpline").waitForExistence(timeout: 5))
@@ -76,8 +65,7 @@ final class SupportUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.entryRows.count > 0)
 
-        openMenuItem("About & Privacy")
-        XCTAssertTrue(app.navigationBars["About & Privacy"].waitForExistence(timeout: 5))
+        app.openFromSettings("About & Privacy")
         XCTAssertTrue(element("aiStatus").exists)
 
         element("privacyPolicyLink").tap()
@@ -90,9 +78,9 @@ final class SupportUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["All journal data has been deleted."].waitForExistence(timeout: 5))
 
         // Back on the journal: nothing left, including Recently Deleted.
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.backToJournalThroughSettings()
         XCTAssertTrue(app.staticTexts["No Entries Yet"].waitForExistence(timeout: 5))
-        openMenuItem("Recently Deleted")
+        app.openFromSettings("Recently Deleted")
         XCTAssertTrue(app.staticTexts["No Recently Deleted Entries"].waitForExistence(timeout: 5))
     }
 }

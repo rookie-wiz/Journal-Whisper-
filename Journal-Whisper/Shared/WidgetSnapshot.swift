@@ -3,7 +3,8 @@
 //  Journal-Whisper (shared with the widgets)
 //
 //  The little the widgets are allowed to know: names, goals, and which days
-//  had an entry. Never any titles, text or moods, so nothing you wrote
+//  had an entry, and progress towards the next badge. Never any titles, text
+//  or moods, so nothing you wrote
 //  appears on the Home Screen or Lock Screen. The app writes it to the shared
 //  App Group whenever the journal or your preferences change.
 //
@@ -22,6 +23,10 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// Distinct days with an entry, ever: how big the lantern has grown.
     /// Optional so snapshots saved by 1.0, which don't have it, still decode.
     var totalDaysWritten: Int?
+    /// Whether to show badges and progress bars. Optional for the same reason; nil means yes.
+    var showsProgress: Bool?
+    /// The badge closest to being earned.
+    var nextBadge: NextBadge?
 
     static let placeholder = WidgetSnapshot(lanternName: "Lumi", streakAtLastEntry: 0)
 
@@ -77,6 +82,14 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
         )
     }
 
+    /// The progress bars at `now`, in the same order as Insights.
+    func progressItems(at now: Date, calendar: Calendar = .current) -> [ProgressItem] {
+        var items = [ProgressItem.week(daysWritten: status(at: now, calendar: calendar).daysThisWeek)]
+        if showsLantern, let item = ProgressItem.lantern(lantern(at: now, calendar: calendar)) { items.append(item) }
+        if showsProgress != false, let nextBadge { items.append(.badge(nextBadge)) }
+        return items
+    }
+
     var displayLanternName: String {
         let trimmed = lanternName.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? String(localized: "Your lantern") : trimmed
@@ -87,7 +100,7 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
 nonisolated enum WidgetStore {
     static let appGroup = "group.com.shubh.Journal-Whisper"
     static let key = "widgetSnapshot"
-    static let widgetKinds = ["LanternWidget", "PromptWidget", "StreakAccessoryWidget"]
+    static let widgetKinds = ["LanternWidget", "PromptWidget", "StreakAccessoryWidget", "ProgressWidget"]
 
     static var defaults: UserDefaults { UserDefaults(suiteName: appGroup) ?? .standard }
 

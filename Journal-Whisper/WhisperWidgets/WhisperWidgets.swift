@@ -3,8 +3,8 @@
 //  WhisperWidgets
 //
 //  Home Screen, Lock Screen and Control Center widgets. They only ever see
-//  the shared snapshot (names, goals and which days had an entry), so nothing
-//  written in the journal can appear outside the locked app.
+//  the shared snapshot (names, goals, which days had an entry and progress
+//  towards the next badge), so nothing written in the journal can appear outside the locked app.
 //
 
 import AppIntents
@@ -15,6 +15,7 @@ import WidgetKit
 struct WhisperWidgetsBundle: WidgetBundle {
     var body: some Widget {
         LanternWidget()
+        ProgressWidget()
         PromptWidget()
         StreakAccessoryWidget()
         NewEntryControl()
@@ -33,16 +34,19 @@ struct WhisperEntry: TimelineEntry {
 
 struct WhisperProvider: TimelineProvider {
     func placeholder(in context: Context) -> WhisperEntry {
-        WhisperEntry(date: .now, snapshot: .placeholder)
+        ThemeStore.shared.reload()
+        return WhisperEntry(date: .now, snapshot: .placeholder)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (WhisperEntry) -> Void) {
+        ThemeStore.shared.reload()
         completion(WhisperEntry(date: .now, snapshot: context.isPreview ? .placeholder : WidgetStore.load()))
     }
 
     /// Now, then each of the next two midnights, when "wrote today", the streak
     /// and the daily question change. The app reloads it after every change.
     func getTimeline(in context: Context, completion: @escaping (Timeline<WhisperEntry>) -> Void) {
+        ThemeStore.shared.reload()
         let snapshot = WidgetStore.load()
         let calendar = Calendar.current
         var dates = [Date.now]
@@ -168,6 +172,60 @@ struct WeekDots: View {
     }
 }
 
+// MARK: - Progress (Home Screen and Lock Screen)
+
+struct ProgressWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "ProgressWidget", provider: WhisperProvider()) { entry in
+            ProgressWidgetView(entry: entry)
+                .containerBackground(Theme.background, for: .widget)
+                .widgetURL(DeepLink.insights.url)
+        }
+        .configurationDisplayName("Progress")
+        .description("Your week, your lantern's growth and your next badge.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+    }
+}
+
+struct ProgressWidgetView: View {
+    let entry: WhisperEntry
+    @Environment(\.widgetFamily) private var family
+
+    private var items: [ProgressItem] { entry.snapshot.progressItems(at: entry.date) }
+
+    var body: some View {
+        switch family {
+        case .accessoryRectangular:
+            // The week bar is always first.
+            if let week = items.first {
+                Gauge(value: week.fraction) {
+                    Label("\(week.title) \(week.value)", systemImage: "flame.fill")
+                        .font(.headline)
+                }
+                .gaugeStyle(.accessoryLinearCapacity)
+                .widgetAccentable()
+                .accessibilityLabel(String(localized: "\(week.title), \(min(week.current, week.target)) of \(week.target) days"))
+            }
+        case .systemMedium:
+            HStack(spacing: 14) {
+                if entry.snapshot.showsLantern {
+                    LanternView(state: entry.snapshot.lantern(at: entry.date), size: 72)
+                }
+                bars
+            }
+        default:
+            bars
+        }
+    }
+
+    private var bars: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(items) { ProgressBarRow(item: $0, compact: true) }
+        }
+        .frame(maxHeight: .infinity)
+    }
+}
+
 // MARK: - Today's question (Home Screen and Lock Screen)
 
 struct PromptWidget: Widget {
@@ -287,6 +345,14 @@ struct OpenNewEntryIntent: AppIntent {
 } timeline: {
     WhisperEntry(date: .now, snapshot: WidgetSnapshot(name: "Sam", lanternName: "Lumi", goals: [.gratitude],
                                                       recentDays: [Calendar.current.startOfDay(for: .now)], streakAtLastEntry: 3))
+}
+
+#Preview("Progress", as: .systemSmall) {
+    ProgressWidget()
+} timeline: {
+    WhisperEntry(date: .now, snapshot: WidgetSnapshot(
+        lanternName: "Lumi", recentDays: [Calendar.current.startOfDay(for: .now)], streakAtLastEntry: 1, totalDaysWritten: 9,
+        nextBadge: NextBadge(title: "Ten pages", symbol: "book", current: 7, target: 10)))
 }
 
 #Preview("Question", as: .systemSmall) {

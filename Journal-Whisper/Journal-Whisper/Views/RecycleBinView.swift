@@ -24,6 +24,7 @@ struct RecycleBinView: View {
 
     var body: some View {
         List {
+            Group {
             if !deletedEntries.isEmpty {
                 Section {
                     ForEach(deletedEntries) { entry in
@@ -50,7 +51,10 @@ struct RecycleBinView: View {
                     Text("Entries are permanently deleted after \(JournalEntry.retentionDays) days.")
                 }
             }
+            }
+            .listRowBackground(Theme.surface)
         }
+        .themedList()
         .navigationTitle("Recently Deleted")
         .overlay {
             if deletedEntries.isEmpty {

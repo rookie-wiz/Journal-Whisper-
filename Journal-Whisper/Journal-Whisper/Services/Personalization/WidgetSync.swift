@@ -38,7 +38,9 @@ enum WidgetSync {
             showsLantern: profile.isOn(.lantern),
             recentDays: recent,
             streakAtLastEntry: streak,
-            totalDaysWritten: days.count
+            totalDaysWritten: days.count,
+            showsProgress: profile.isOn(.progress),
+            nextBadge: Badge.next(in: JourneyStats(entryDates: dates, moodCount: 0, now: now, calendar: calendar))
         )
     }
 

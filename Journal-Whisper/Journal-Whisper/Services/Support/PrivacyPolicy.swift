@@ -10,7 +10,7 @@
 import Foundation
 
 nonisolated enum PrivacyPolicy {
-    static let lastUpdated = "3 December 2026"
+    static let lastUpdated = "19 December 2026"
 
     static let contact = "subhchauhan816@gmail.com"
 
@@ -28,11 +28,11 @@ nonisolated enum PrivacyPolicy {
             "Moods: the ones you choose, and the ones the app suggests, with a note of which is which.",
             "Weekly summaries and short one-line notes about entries that the app writes to build them.",
             "Whether you've seen the welcome screens.",
-            "What you chose while setting up: the name you'd like to be called (optional), your lantern's name, what you're journaling for, which helpers are on, and when you like to write. You can change or clear these any time in Personalize.",
+            "What you chose while setting up: the name you'd like to be called (optional), your lantern's name, what you're journaling for, which helpers are on, and when you like to write. You can change or clear these any time in Personalize. The theme you picked in Settings is kept too.",
             "All of this is kept in the app's private storage on your iPhone. It isn't synced to iCloud or any other service.",
         ]),
         Section(title: "Widgets and reminders", body: [
-            "Widgets can show your name, your lantern, how many days you've written recently and a daily question. To do that, the app shares only those details and the dates you wrote with its widgets, through storage on your iPhone that only Journal Whisper can read. Widgets never show your entries, titles or moods.",
+            "Widgets can show your name, your lantern, how many days you've written recently, your progress towards the next badge and a daily question. To do that, the app shares only those details, your theme, what you're journaling for and the dates you wrote with its widgets, through storage on your iPhone that only Journal Whisper can read. Widgets never show your entries, titles or moods.",
             "If you turn on a daily reminder, it is scheduled on your iPhone. Its wording never includes anything you've written.",
         ]),
         Section(title: "On-device AI", body: [

@@ -13,6 +13,7 @@ struct PersonalizeView: View {
 
     var body: some View {
         Form {
+            Group {
             Section {
                 TextField("Your name", text: $profile.name)
                     .textContentType(.givenName)
@@ -92,10 +93,10 @@ struct PersonalizeView: View {
                      ? "Notifications are off for Journal Whisper. You can turn them on in Settings."
                      : "Reminders never show anything you've written.")
             }
+            }
+            .listRowBackground(Theme.surface)
         }
-        .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
-        .fontDesign(.rounded)
+        .themedList()
         .navigationTitle("Personalize")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: profile.reminderEnabled) { ReminderScheduler.apply(profile) }

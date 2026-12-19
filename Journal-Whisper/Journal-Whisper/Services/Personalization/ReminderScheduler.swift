@@ -180,7 +180,7 @@ enum ReminderScheduler {
 
     /// The lantern's face as a small picture for the notification.
     private static func picture(of lantern: LanternState) -> UNNotificationAttachment? {
-        let key = "\(lantern.stage.rawValue)-\(lantern.mood.rawValue)-\(Int(lantern.brightness * 100))"
+        let key = "\(ThemeStore.shared.theme.rawValue)-\(lantern.stage.rawValue)-\(lantern.mood.rawValue)-\(Int(lantern.brightness * 100))"
         if pictures[key] == nil {
             let renderer = ImageRenderer(content:
                 LanternView(state: lantern, size: 180)

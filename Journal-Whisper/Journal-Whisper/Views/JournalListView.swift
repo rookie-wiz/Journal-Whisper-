@@ -18,13 +18,14 @@ struct JournalListView: View {
     ) private var entries: [JournalEntry]
 
     /// Everything pushed onto the journal's navigation stack.
-    private enum Route: Hashable {
+    enum Route: Hashable {
         case entry(JournalEntry)
         case recycleBin
         case insights
         case support
         case about
         case personalize
+        case settings
     }
 
     @State private var path: [Route] = []
@@ -39,6 +40,8 @@ struct JournalListView: View {
     @State private var pendingLanternEvent: LanternEvent?
     /// The reaction showing now.
     @State private var lanternEvent: LanternEvent?
+    /// Newly earned badges, celebrated one at a time once the lantern is done.
+    @State private var newBadges: [Badge] = []
     /// The lantern, full screen.
     @State private var lanternScreen: LanternPresentation?
 
@@ -118,6 +121,8 @@ struct JournalListView: View {
                     AboutView()
                 case .personalize:
                     PersonalizeView(profile: profile)
+                case .settings:
+                    SettingsView(profile: profile)
                 }
             }
             .confirmationDialog(
@@ -163,28 +168,11 @@ struct JournalListView: View {
                         path.append(.insights)
                     }
                 }
-                ToolbarItem(placement: .secondaryAction) {
-                    Button("Personalize", systemImage: "wand.and.stars") {
-                        path.append(.personalize)
-                    }
-                }
-                ToolbarItem(placement: .secondaryAction) {
-                    Button("Get Support", systemImage: "heart") {
-                        path.append(.support)
-                    }
-                }
-                ToolbarItem(placement: .secondaryAction) {
-                    Button("Recently Deleted", systemImage: "trash") {
-                        path.append(.recycleBin)
-                    }
-                }
-                ToolbarItem(placement: .secondaryAction) {
-                    Button("About & Privacy", systemImage: "info.circle") {
-                        path.append(.about)
-                    }
-                }
                 ToolbarItem(placement: .primaryAction) {
                     Button("New Entry", systemImage: "square.and.pencil") { addEntry() }
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Settings", systemImage: "gearshape") { path.append(.settings) }
                 }
             }
         }
@@ -201,6 +189,14 @@ struct JournalListView: View {
             pendingLanternEvent = event
             if path.isEmpty { showPendingLanternEvent() }
         }
+        .onChange(of: earnedBadges) { old, new in
+            let added = new.subtracting(old)
+            newBadges.removeAll { !new.contains($0) }
+            // No confetti right after someone writes about being in danger.
+            guard profile.isOn(.progress), let latest = countedEntries.first,
+                  SafetyGate.assess(latest.text) == .clear else { return }
+            newBadges += Badge.allCases.filter(added.contains)
+        }
         .onChange(of: path.isEmpty) { _, isEmpty in
             if isEmpty { showPendingLanternEvent() }
         }
@@ -214,6 +210,17 @@ struct JournalListView: View {
                         try? await Task.sleep(for: .seconds(3))
                         withAnimation { lanternEvent = nil }
                     }
+            } else if let badge = badgeToShow {
+                BadgeToast(badge: badge)
+                    .padding(.bottom, 96)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .allowsHitTesting(false)
+                    .task(id: badge) {
+                        AccessibilityNotification.Announcement(String(localized: "New badge: \(badge.title)")).post()
+                        try? await Task.sleep(for: .seconds(2.5))
+                        guard !Task.isCancelled else { return }
+                        withAnimation { newBadges.removeAll { $0 == badge } }
+                    }
             }
         }
         .fullScreenCover(item: $lanternScreen) { presentation in
@@ -221,6 +228,7 @@ struct JournalListView: View {
                           presentation: presentation)
         }
         .animation(.spring(duration: 0.45, bounce: 0.2), value: lanternEvent)
+        .animation(.spring(duration: 0.45, bounce: 0.2), value: badgeToShow)
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.7), trigger: lanternEvent) { _, new in new != nil }
     }
 
@@ -228,12 +236,23 @@ struct JournalListView: View {
         LanternState(writtenDays: countedEntries.countedForStreaks)
     }
 
+    private var earnedBadges: Set<Badge> {
+        Badge.earned(in: countedEntries.journeyStats)
+    }
+
+    /// Waits until you're back on the journal and the lantern has had its moment.
+    private var badgeToShow: Badge? {
+        guard path.isEmpty, pendingLanternEvent == nil, lanternScreen == nil else { return nil }
+        return newBadges.first
+    }
+
     private func showPendingLanternEvent() {
-        guard let event = pendingLanternEvent else { return }
-        pendingLanternEvent = nil
+        guard pendingLanternEvent != nil else { return }
         Task {
             // Let the navigation pop finish first.
             try? await Task.sleep(for: .milliseconds(450))
+            guard let event = pendingLanternEvent else { return }
+            pendingLanternEvent = nil
             // Growing into a new stage gets the whole screen.
             if case .grew(let stage) = event {
                 let previous = LanternState.Stage(rawValue: stage.rawValue - 1) ?? .spark

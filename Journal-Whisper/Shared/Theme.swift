@@ -2,31 +2,33 @@
 //  Theme.swift
 //  Journal-Whisper
 //
-//  "Cozy Adventure": warm cream, a teal accent and lantern colours, with light
-//  and dark steps. Playful in touch (chunky buttons, haptics), calm in content.
-//  Every text/background pair here meets WCAG AA (4.5:1) in both modes.
+//  The colours every screen uses, from the theme chosen in Settings (see
+//  AppTheme). Playful in touch (chunky buttons, haptics), calm in content.
 //
 
 import SwiftUI
 import UIKit
 
 enum Theme {
-    /// Page background.
-    static let background = Color(light: 0xFFF4E6, dark: 0x1E1611)
-    /// Cards and tiles.
-    static let surface = Color(light: 0xFFFFFF, dark: 0x2A201A)
-    static let border = Color(light: 0xF0D9BC, dark: 0x3D2F25)
-    static let ink = Color(light: 0x3E2A1F, dark: 0xF7EBD8)
-    static let inkSecondary = Color(light: 0x5C4A3D, dark: 0xCDBBA6)
-    /// Tint for text, icons and controls: 5.2:1 on cream, about 7:1 on the dark background.
-    static let accent = Color(light: 0x23766D, dark: 0x4DB6A9)
-    /// Filled buttons. White text on it is 5.2:1 in both modes.
-    static let buttonFill = Color(hex: 0x23766D)
-    /// The chunky button's bottom edge.
-    static let accentEdge = Color(light: 0x174E48, dark: 0x0F3B36)
-    static let accentSoft = Color(light: 0xD9EFEC, dark: 0x1C3A36)
+    // Read through the observable store, so views redraw when the theme changes.
+    private static var palette: ThemePalette { ThemeStore.shared.theme.palette }
 
-    // Lantern
+    /// Page background.
+    static var background: Color { palette.background }
+    /// Cards and tiles.
+    static var surface: Color { palette.surface }
+    static var border: Color { palette.border }
+    static var ink: Color { palette.ink }
+    static var inkSecondary: Color { palette.inkSecondary }
+    /// Tint for text, icons and controls.
+    static var accent: Color { palette.accent }
+    /// Filled buttons, with white text.
+    static var buttonFill: Color { palette.buttonFill }
+    /// The chunky button's bottom edge.
+    static var accentEdge: Color { palette.accentEdge }
+    static var accentSoft: Color { palette.accentSoft }
+
+    // Lantern: the same in every theme.
     static let glow = Color(light: 0xFFD27A, dark: 0xFFC85A)
     static let glass = Color(hex: 0xFFE29A)
     static let flame = Color(hex: 0xF2913D)

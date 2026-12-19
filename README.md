@@ -20,7 +20,9 @@ Journal Whisper is a journaling app for iPhone. You write, and it uses Apple Int
 - **Insights.** Writing streak, a mood timeline by week or month, and your most common moods.
 - **Week in review.** A short summary of the week and a question to think about going into the next one.
 - **The lantern.** A small companion that grows from a spark to a beacon the more you write. If you miss a day it dims, but it doesn't go out.
-- **Widgets.** Home Screen and Lock Screen widgets with your lantern and the question of the day. They don't show any entry text.
+- **Progress.** Bars for your week, your lantern and your next badge, plus badges and keepsakes to collect. Missing a day never takes one away, and you can turn it all off.
+- **Themes.** Four looks (Cozy, Forest, Ocean and Blossom) with matching app icons.
+- **Widgets.** Home Screen and Lock Screen widgets with your lantern, your progress and the question of the day. They don't show any entry text or moods.
 - **Lock.** Face ID or passcode, and the app is blurred in the app switcher.
 - **Recently Deleted.** Deleted entries can be restored for 30 days.
 - **Safety.** If an entry mentions self-harm or danger, it isn't sent to the model. The app shows helpline numbers instead.

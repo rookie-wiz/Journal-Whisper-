@@ -3,7 +3,7 @@
 //  Journal-Whisper
 //
 //  The lantern in Insights: how big it has grown, how it's feeling today, and
-//  how close it is to growing again. No badges, points or levels to chase.
+//  how close it is to growing again.
 //
 
 import SwiftUI
