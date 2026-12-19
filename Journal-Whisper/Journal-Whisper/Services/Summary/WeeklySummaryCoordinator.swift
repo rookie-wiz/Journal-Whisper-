@@ -11,7 +11,6 @@ import Foundation
 import Observation
 import SwiftData
 import SwiftUI
-import FoundationModels
 
 @Observable
 final class WeeklySummaryCoordinator {
@@ -34,7 +33,7 @@ final class WeeklySummaryCoordinator {
     /// Fingerprint of the most recent request, so a slow, outdated result is dropped.
     private var latestFingerprint: String?
 
-    init(engine: any SummaryEngine, modelAvailable: @escaping () -> Bool = { SystemLanguageModel.default.isAvailable }) {
+    init(engine: any SummaryEngine, modelAvailable: @escaping () -> Bool = { SummaryEngineFactory.isModelAvailable }) {
         self.engine = engine
         self.modelAvailable = modelAvailable
     }

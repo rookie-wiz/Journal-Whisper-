@@ -14,6 +14,7 @@ import Foundation
 import FoundationModels
 import os
 
+@available(iOS 26.0, *)
 nonisolated struct FoundationModelsEngine: ReflectionEngine {
     /// Tuned for classification and tagging.
     let moodModel: SystemLanguageModel
@@ -140,22 +141,35 @@ nonisolated struct FoundationModelsEngine: ReflectionEngine {
     private static let logger = Logger(subsystem: "com.shubh.Journal-Whisper", category: "Reflection")
 
     static func failure(for error: any Error) -> GenerationFailure {
-        switch error {
-        case let error as LanguageModelError:
+        if #available(iOS 27.0, *) {
             switch error {
-            case .guardrailViolation: .guardrail
-            case .refusal: .refusal
-            case .contextSizeExceeded: .contextTooLong
-            case .unsupportedLanguageOrLocale: .unsupportedLanguage
-            case .rateLimited: .busy
-            case .timeout: .timeout
-            default: .other
+            case let error as LanguageModelError:
+                switch error {
+                case .guardrailViolation: return .guardrail
+                case .refusal: return .refusal
+                case .contextSizeExceeded: return .contextTooLong
+                case .unsupportedLanguageOrLocale: return .unsupportedLanguage
+                case .rateLimited: return .busy
+                case .timeout: return .timeout
+                default: return .other
+                }
+            case is SystemLanguageModel.Error:
+                // Currently only .assetsUnavailable: the model isn't downloaded or usable.
+                return .unavailable
+            default:
+                break
             }
-        case is SystemLanguageModel.Error:
-            // Currently only .assetsUnavailable: the model isn't downloaded or usable.
-            .unavailable
-        default:
-            .other
+        }
+        // iOS 26 reports the same problems with this older type.
+        guard let error = error as? LanguageModelSession.GenerationError else { return .other }
+        switch error {
+        case .guardrailViolation: return .guardrail
+        case .refusal: return .refusal
+        case .exceededContextWindowSize: return .contextTooLong
+        case .unsupportedLanguageOrLocale: return .unsupportedLanguage
+        case .rateLimited, .concurrentRequests: return .busy
+        case .assetsUnavailable: return .unavailable
+        default: return .other
         }
     }
 }

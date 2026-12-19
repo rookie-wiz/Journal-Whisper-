@@ -302,8 +302,40 @@ struct FoundationModelsMappingTests {
             for: E.contextSizeExceeded(.init(contextSize: 1, tokenCount: 2, debugDescription: ""))) == .contextTooLong)
         #expect(FoundationModelsEngine.failure(
             for: SystemLanguageModel.Error.assetsUnavailable(.init(debugDescription: ""))) == .unavailable)
+        // The older error type, which iOS 26 uses.
+        typealias Old = LanguageModelSession.GenerationError
+        let context = Old.Context(debugDescription: "")
+        #expect(FoundationModelsEngine.failure(for: Old.guardrailViolation(context)) == .guardrail)
+        #expect(FoundationModelsEngine.failure(for: Old.exceededContextWindowSize(context)) == .contextTooLong)
+        #expect(FoundationModelsEngine.failure(for: Old.unsupportedLanguageOrLocale(context)) == .unsupportedLanguage)
+        #expect(FoundationModelsEngine.failure(for: Old.rateLimited(context)) == .busy)
+        #expect(FoundationModelsEngine.failure(for: Old.concurrentRequests(context)) == .busy)
+        #expect(FoundationModelsEngine.failure(for: Old.assetsUnavailable(context)) == .unavailable)
         struct Other: Error {}
         #expect(FoundationModelsEngine.failure(for: Other()) == .other)
+    }
+}
+
+/// Before iOS 26 there's no on-device model; everything must work offline.
+struct NoModelTests {
+
+    @Test func reflectionsUseTheOfflineEngine() async throws {
+        let engine = SafeguardedEngine(FallbackEngine(primary: UnavailableModelEngine(), fallback: HeuristicEngine()))
+        let text = "I'm so worried about tomorrow, I feel nervous and anxious."
+        let mood = try await engine.analyzeMood(text)
+        #expect(mood?.source == .heuristic)
+        #expect(mood?.fallbackReason == .unavailable)
+        let prompts = try await engine.prompts(for: text, mood: .anxious)
+        #expect(prompts.prompts.count == ReflectionDefaults.promptCount)
+        #expect(prompts.fallbackReason == .unavailable)
+    }
+
+    @Test func textGeneratorIsUnavailable() async {
+        let generator = UnavailableTextGenerator()
+        #expect(!generator.isAvailable)
+        await #expect(throws: ReflectionError.generationFailed(.unavailable)) {
+            try await generator.generate(instructions: "", prompt: "", maxTokens: 1, timeout: .seconds(1))
+        }
     }
 }
 

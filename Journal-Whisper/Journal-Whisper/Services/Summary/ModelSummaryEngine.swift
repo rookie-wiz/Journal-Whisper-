@@ -148,6 +148,13 @@ nonisolated struct FallbackSummaryEngine: SummaryEngine {
 
 nonisolated enum SummaryEngineFactory {
     static func makeDefault(questions: any ReflectionEngine = ReflectionEngineFactory.makeDefault()) -> any SummaryEngine {
-        FallbackSummaryEngine(primary: ModelSummaryEngine(generator: FoundationModelsTextGenerator(), questionEngine: questions))
+        FallbackSummaryEngine(primary: ModelSummaryEngine(generator: makeGenerator(), questionEngine: questions))
+    }
+
+    /// Whether the on-device model can be used right now.
+    static var isModelAvailable: Bool { makeGenerator().isAvailable }
+
+    private static func makeGenerator() -> any SummaryTextGenerator {
+        if #available(iOS 26.0, *) { FoundationModelsTextGenerator() } else { UnavailableTextGenerator() }
     }
 }

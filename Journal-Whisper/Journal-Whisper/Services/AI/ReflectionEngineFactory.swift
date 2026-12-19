@@ -17,13 +17,33 @@ import FoundationModels
 
 nonisolated enum ReflectionEngineFactory {
     static func makeDefault() -> any ReflectionEngine {
-        SafeguardedEngine(FallbackEngine(primary: FoundationModelsEngine(), fallback: HeuristicEngine()))
+        SafeguardedEngine(FallbackEngine(primary: makeModelEngine(), fallback: HeuristicEngine()))
+    }
+
+    /// The on-device model needs iOS 26. Before that, the app behaves as it does
+    /// on an iPhone without Apple Intelligence.
+    private static func makeModelEngine() -> any ReflectionEngine {
+        if #available(iOS 26.0, *) { FoundationModelsEngine() } else { UnavailableModelEngine() }
     }
 
     /// Offline only; no model calls.
     static func makeOffline() -> any ReflectionEngine {
         SafeguardedEngine(HeuristicEngine())
     }
+}
+
+/// Stands in for the on-device model before iOS 26: always unavailable, so
+/// `FallbackEngine` uses the offline engine and records why.
+nonisolated struct UnavailableModelEngine: ReflectionEngine {
+    func analyzeMood(_ text: String) async throws -> MoodResult? {
+        throw ReflectionError.generationFailed(.unavailable)
+    }
+
+    func prompts(for text: String, mood: Mood?) async throws -> PromptSet {
+        throw ReflectionError.generationFailed(.unavailable)
+    }
+
+    func prewarm() {}
 }
 
 /// Whether AI features are on, and if not, what the user can do about it.
@@ -37,6 +57,7 @@ enum ReflectionAvailability: Equatable {
     case unsupportedLanguage
 
     static var current: ReflectionAvailability {
+        guard #available(iOS 26.0, *) else { return .deviceNotEligible }
         let model = SystemLanguageModel.default
         switch model.availability {
         case .available:

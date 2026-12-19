@@ -13,6 +13,7 @@
 import Foundation
 import FoundationModels
 
+@available(iOS 26.0, *)
 @Generable
 nonisolated enum GeneratedMood: String, CaseIterable {
     case joyful, content, calm, neutral, anxious, sad, frustrated, overwhelmed
@@ -23,6 +24,7 @@ nonisolated enum GeneratedMood: String, CaseIterable {
     }
 }
 
+@available(iOS 26.0, *)
 @Generable
 nonisolated struct MoodAnalysis {
     @Guide(description: "The writer's overall mood by the end of the entry")
@@ -32,6 +34,7 @@ nonisolated struct MoodAnalysis {
     let intensity: Int
 }
 
+@available(iOS 26.0, *)
 @Generable
 nonisolated struct ReflectionPromptList {
     @Guide(
