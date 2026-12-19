@@ -302,6 +302,15 @@ struct FoundationModelsMappingTests {
             for: E.contextSizeExceeded(.init(contextSize: 1, tokenCount: 2, debugDescription: ""))) == .contextTooLong)
         #expect(FoundationModelsEngine.failure(
             for: SystemLanguageModel.Error.assetsUnavailable(.init(debugDescription: ""))) == .unavailable)
+        // The older error type, which iOS 26 uses.
+        typealias Old = LanguageModelSession.GenerationError
+        let context = Old.Context(debugDescription: "")
+        #expect(FoundationModelsEngine.failure(for: Old.guardrailViolation(context)) == .guardrail)
+        #expect(FoundationModelsEngine.failure(for: Old.exceededContextWindowSize(context)) == .contextTooLong)
+        #expect(FoundationModelsEngine.failure(for: Old.unsupportedLanguageOrLocale(context)) == .unsupportedLanguage)
+        #expect(FoundationModelsEngine.failure(for: Old.rateLimited(context)) == .busy)
+        #expect(FoundationModelsEngine.failure(for: Old.concurrentRequests(context)) == .busy)
+        #expect(FoundationModelsEngine.failure(for: Old.assetsUnavailable(context)) == .unavailable)
         struct Other: Error {}
         #expect(FoundationModelsEngine.failure(for: Other()) == .other)
     }

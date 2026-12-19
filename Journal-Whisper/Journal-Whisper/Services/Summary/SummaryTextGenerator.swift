@@ -55,12 +55,13 @@ nonisolated struct FoundationModelsTextGenerator: SummaryTextGenerator {
 
     func fits(instructions: String, prompt: String, reserve: Int) async -> Bool {
         let limit = model.contextSize
-        do {
-            let used = try await model.tokenCount(for: Instructions(instructions)) + model.tokenCount(for: prompt)
-            return used + reserve <= limit
-        } catch {
-            // Conservative estimate (about 3 characters per token) if counting fails.
-            return (instructions.count + prompt.count) / 3 + reserve <= limit
+        if #available(iOS 26.4, *),
+           let instructionTokens = try? await model.tokenCount(for: Instructions(instructions)),
+           let promptTokens = try? await model.tokenCount(for: prompt) {
+            return instructionTokens + promptTokens + reserve <= limit
         }
+        // Conservative estimate (about 3 characters per token) before iOS 26.4,
+        // or if counting fails.
+        return (instructions.count + prompt.count) / 3 + reserve <= limit
     }
 }

@@ -37,6 +37,11 @@ enum ReflectionAvailability: Equatable {
     case unsupportedLanguage
 
     static var current: ReflectionAvailability {
+        #if DEBUG
+        // The mock model is always ready, whatever state the simulator's model is in.
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-mockAI") || arguments.contains("-mockAIFailure") { return .available }
+        #endif
         let model = SystemLanguageModel.default
         switch model.availability {
         case .available:
