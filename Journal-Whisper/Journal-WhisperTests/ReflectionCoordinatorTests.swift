@@ -316,29 +316,6 @@ struct FoundationModelsMappingTests {
     }
 }
 
-/// Before iOS 26 there's no on-device model; everything must work offline.
-struct NoModelTests {
-
-    @Test func reflectionsUseTheOfflineEngine() async throws {
-        let engine = SafeguardedEngine(FallbackEngine(primary: UnavailableModelEngine(), fallback: HeuristicEngine()))
-        let text = "I'm so worried about tomorrow, I feel nervous and anxious."
-        let mood = try await engine.analyzeMood(text)
-        #expect(mood?.source == .heuristic)
-        #expect(mood?.fallbackReason == .unavailable)
-        let prompts = try await engine.prompts(for: text, mood: .anxious)
-        #expect(prompts.prompts.count == ReflectionDefaults.promptCount)
-        #expect(prompts.fallbackReason == .unavailable)
-    }
-
-    @Test func textGeneratorIsUnavailable() async {
-        let generator = UnavailableTextGenerator()
-        #expect(!generator.isAvailable)
-        await #expect(throws: ReflectionError.generationFailed(.unavailable)) {
-            try await generator.generate(instructions: "", prompt: "", maxTokens: 1, timeout: .seconds(1))
-        }
-    }
-}
-
 struct ReflectionInstructionsTests {
 
     @Test func shortTextIsSentWhole() {

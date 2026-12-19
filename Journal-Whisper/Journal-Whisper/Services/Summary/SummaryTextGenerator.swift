@@ -19,24 +19,11 @@ nonisolated protocol SummaryTextGenerator: Sendable {
     func fits(instructions: String, prompt: String, reserve: Int) async -> Bool
 }
 
-/// Stands in for the on-device model before iOS 26, so summaries use the
-/// offline template and are retried with the model after an iOS update.
-nonisolated struct UnavailableTextGenerator: SummaryTextGenerator {
-    var isAvailable: Bool { false }
-
-    func generate(instructions: String, prompt: String, maxTokens: Int, timeout: Duration) async throws -> String {
-        throw ReflectionError.generationFailed(.unavailable)
-    }
-
-    func fits(instructions: String, prompt: String, reserve: Int) async -> Bool { false }
-}
-
 /// The on-device model with permissive guardrails: summarising the user's own
 /// writing is a content transformation, the case those guardrails are for.
 /// They only apply to plain-text (String) output, which is why summaries
 /// aren't @Generable. The model may still answer with a refusal message;
 /// ModelSummaryEngine checks for that.
-@available(iOS 26.0, *)
 nonisolated struct FoundationModelsTextGenerator: SummaryTextGenerator {
     let model: SystemLanguageModel
     let scheduler: ModelScheduler

@@ -14,7 +14,6 @@ import Foundation
 import FoundationModels
 import os
 
-@available(iOS 26.0, *)
 nonisolated struct FoundationModelsEngine: ReflectionEngine {
     /// Tuned for classification and tagging.
     let moodModel: SystemLanguageModel
