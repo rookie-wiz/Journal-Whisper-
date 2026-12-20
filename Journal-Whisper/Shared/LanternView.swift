@@ -42,6 +42,8 @@ struct LanternView: View, Animatable {
     var expression: LanternExpression = .happy
     /// Change this to play a short reaction.
     var reaction: Int = 0
+    /// The book underneath; nil uses the current theme.
+    var book: Color?
 
     var animatableData: AnimatablePair<Double, Double> {
         get { AnimatablePair(brightness, growth) }
@@ -62,6 +64,8 @@ struct LanternView: View, Animatable {
         let grown = min(max(growth, 0), 1)
         let face: LanternExpression = reacting ? .joyful : expression
         let bounce = reacting && !reduceMotion
+        // Read here, not while drawing, so a theme change redraws the book.
+        let bookColor = book ?? Theme.buttonFill
 
         ZStack {
             // Glow: two soft discs that grow with brightness.
@@ -78,7 +82,7 @@ struct LanternView: View, Animatable {
 
             Canvas { context, canvasSize in
                 draw(in: &context, size: canvasSize, level: level, growth: grown,
-                     face: face, blink: blinking && face.blinks)
+                     face: face, blink: blinking && face.blinks, bookColor: bookColor)
             }
             .frame(width: size, height: size)
 
@@ -162,7 +166,7 @@ struct LanternView: View, Animatable {
 
     /// Lantern on a 220×220 grid, scaled to `size`.
     private func draw(in context: inout GraphicsContext, size: CGSize, level: Double,
-                      growth: Double, face: LanternExpression, blink: Bool) {
+                      growth: Double, face: LanternExpression, blink: Bool, bookColor: Color) {
         let s = size.width / 220
         func rect(_ x: Double, _ y: Double, _ w: Double, _ h: Double) -> CGRect {
             CGRect(x: x * s, y: y * s, width: w * s, height: h * s)
@@ -173,7 +177,7 @@ struct LanternView: View, Animatable {
 
         // Book underneath: always the same size.
         let book = Path(roundedRect: rect(40, 160, 140, 36), cornerRadius: 10 * s)
-        context.fill(book, with: .color(Theme.buttonFill))
+        context.fill(book, with: .color(bookColor))
         context.stroke(book, with: .color(Theme.outline), style: line)
         var pages = Path()
         pages.move(to: point(54, 172))

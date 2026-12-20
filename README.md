@@ -5,12 +5,23 @@ Journal Whisper is a journaling app for iPhone. You write, and it uses Apple Int
 <a href="https://apps.apple.com/in/app/journal-whisper/id6837158651"><img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download on the App Store" height="48"></a>
 
 <p>
-  <img src="docs/screenshots/journal.png" width="19%" alt="Journal home screen with greeting, lantern and today's question">
-  <img src="docs/screenshots/reflection.png" width="19%" alt="Entry editor with three AI reflection prompts">
-  <img src="docs/screenshots/mood.png" width="19%" alt="Mood picker with eight moods and an intensity scale">
-  <img src="docs/screenshots/insights.png" width="19%" alt="Insights with the lantern companion and writing streak">
-  <img src="docs/screenshots/weekly-summary.png" width="19%" alt="Weekly summary, mood timeline and most frequent moods">
+  <img src="docs/screenshots/journal.png" width="24%" alt="Journal home screen with greeting, lantern and today's question">
+  <img src="docs/screenshots/reflection.png" width="24%" alt="Entry editor with three reflection prompts">
+  <img src="docs/screenshots/mood.png" width="24%" alt="Mood picker with eight moods and an intensity scale">
+  <img src="docs/screenshots/insights.png" width="24%" alt="Insights with the lantern, writing streak and progress bars">
+  <img src="docs/screenshots/weekly-summary.png" width="24%" alt="Week in review, mood timeline and badges">
+  <img src="docs/screenshots/badges.png" width="24%" alt="Badge shelf and keepsakes">
+  <img src="docs/screenshots/settings.png" width="24%" alt="Settings in the Forest theme, with theme and app icon choices">
+  <img src="docs/screenshots/privacy.png" width="24%" alt="Welcome screen explaining that entries stay on the iPhone">
 </p>
+
+## New in 1.1
+
+- Runs on iOS 26 and later
+- A Settings screen in place of the three-dot menu
+- Four themes with matching app icons
+- Progress bars, badges and keepsakes in Insights
+- A Progress widget for the Home Screen and Lock Screen
 
 ## What it does
 
@@ -20,7 +31,9 @@ Journal Whisper is a journaling app for iPhone. You write, and it uses Apple Int
 - **Insights.** Writing streak, a mood timeline by week or month, and your most common moods.
 - **Week in review.** A short summary of the week and a question to think about going into the next one.
 - **The lantern.** A small companion that grows from a spark to a beacon the more you write. If you miss a day it dims, but it doesn't go out.
-- **Widgets.** Home Screen and Lock Screen widgets with your lantern and the question of the day. They don't show any entry text.
+- **Progress.** Bars for your week, your lantern and your next badge, plus badges and keepsakes to collect. Missing a day never takes one away, and you can turn it all off.
+- **Themes.** Four looks (Cozy, Forest, Ocean and Blossom) with matching app icons.
+- **Widgets.** Home Screen and Lock Screen widgets with your lantern, your progress and the question of the day. They don't show any entry text or moods.
 - **Lock.** Face ID or passcode, and the app is blurred in the app switcher.
 - **Recently Deleted.** Deleted entries can be restored for 30 days.
 - **Safety.** If an entry mentions self-harm or danger, it isn't sent to the model. The app shows helpline numbers instead.
@@ -63,7 +76,7 @@ Journal-Whisper/
 
 ## Running it
 
-You'll need Xcode with the iOS 27 SDK. The AI features also need an iPhone or Mac that supports Apple Intelligence, with it turned on.
+You'll need Xcode with the iOS 27 SDK. The app runs on iOS 26 or later. The AI features also need an iPhone or Mac that supports Apple Intelligence, with it turned on.
 
 ```bash
 git clone https://github.com/rookie-wiz/Journal-Whisper-.git

@@ -25,6 +25,7 @@ struct OnboardingTests {
     }
 }
 
+@MainActor
 struct ThemeContrastTests {
     /// WCAG relative-luminance contrast between two colours in one appearance.
     private func contrast(_ a: Color, _ b: Color, dark: Bool) -> Double {
@@ -42,18 +43,21 @@ struct ThemeContrastTests {
         return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
     }
 
-    @Test(arguments: [false, true])
-    func textPairsMeetAA(dark: Bool) {
+    @Test(arguments: AppTheme.allCases, [false, true])
+    func textPairsMeetAA(theme: AppTheme, dark: Bool) {
+        let colors = theme.palette
         for (fg, bg, name) in [
-            (Theme.ink, Theme.background, "ink on background"),
-            (Theme.inkSecondary, Theme.background, "secondary on background"),
-            (Theme.ink, Theme.surface, "ink on surface"),
-            (Theme.inkSecondary, Theme.surface, "secondary on surface"),
-            (Theme.accent, Theme.background, "tint on background"),
-            (Theme.accent, Theme.surface, "tint on surface"),
-            (Color.white, Theme.buttonFill, "button text"),
+            (colors.ink, colors.background, "ink on background"),
+            (colors.inkSecondary, colors.background, "secondary on background"),
+            (colors.ink, colors.surface, "ink on surface"),
+            (colors.inkSecondary, colors.surface, "secondary on surface"),
+            (colors.ink, colors.accentSoft, "ink on soft accent"),
+            (colors.accent, colors.background, "tint on background"),
+            (colors.accent, colors.surface, "tint on surface"),
+            (colors.accent, colors.accentSoft, "tint on soft accent"),
+            (Color.white, colors.buttonFill, "button text"),
         ] {
-            #expect(contrast(fg, bg, dark: dark) >= 4.5, "\(name) in \(dark ? "dark" : "light"): \(contrast(fg, bg, dark: dark))")
+            #expect(contrast(fg, bg, dark: dark) >= 4.5, "\(theme) \(name) in \(dark ? "dark" : "light"): \(contrast(fg, bg, dark: dark))")
         }
     }
 }

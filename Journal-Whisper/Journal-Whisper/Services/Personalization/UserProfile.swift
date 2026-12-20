@@ -17,6 +17,7 @@ nonisolated enum HelperFeature: String, CaseIterable, Codable, Identifiable, Sen
     case reflectionPrompts
     case weeklyLookBack
     case lantern
+    case progress
 
     var id: String { rawValue }
 
@@ -26,6 +27,7 @@ nonisolated enum HelperFeature: String, CaseIterable, Codable, Identifiable, Sen
         case .reflectionPrompts: String(localized: "Reflection questions")
         case .weeklyLookBack: String(localized: "Weekly look back")
         case .lantern: String(localized: "Lantern companion")
+        case .progress: String(localized: "Badges and progress")
         }
     }
 
@@ -35,6 +37,7 @@ nonisolated enum HelperFeature: String, CaseIterable, Codable, Identifiable, Sen
         case .reflectionPrompts: String(localized: "Offers a few questions when you want a nudge.")
         case .weeklyLookBack: String(localized: "A short, kind summary of each week in Insights.")
         case .lantern: String(localized: "A lantern that grows as you write. Skip a day and it just gets sleepy, it never goes out.")
+        case .progress: String(localized: "Progress bars, badges and keepsakes in Insights. A break never takes one away.")
         }
     }
 
@@ -44,6 +47,7 @@ nonisolated enum HelperFeature: String, CaseIterable, Codable, Identifiable, Sen
         case .reflectionPrompts: "lightbulb"
         case .weeklyLookBack: "calendar"
         case .lantern: "sparkles"
+        case .progress: "rosette"
         }
     }
 }

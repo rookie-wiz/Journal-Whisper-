@@ -19,6 +19,7 @@ struct AboutView: View {
 
     var body: some View {
         List {
+            Group {
             Section {
                 Text(PrivacyPolicy.summary)
                 NavigationLink("Privacy Policy") { PrivacyPolicyView() }
@@ -62,7 +63,10 @@ struct AboutView: View {
             Section {
                 LabeledContent("Version", value: Self.version)
             }
+            }
+            .listRowBackground(Theme.surface)
         }
+        .themedList()
         .navigationTitle("About & Privacy")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Delete all journal data?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
@@ -131,6 +135,7 @@ struct PrivacyPolicyView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
+        .themedList()
         .navigationTitle("Privacy Policy")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("privacyPolicy")

@@ -25,14 +25,7 @@ final class RecycleBinUITests: XCTestCase {
     }
 
     private func openRecycleBin() {
-        let direct = app.buttons["Recently Deleted"]
-        if !direct.exists {
-            // .secondaryAction items live in the overflow menu.
-            app.navigationBars["Journal"].buttons.element(boundBy: app.navigationBars["Journal"].buttons.count - 1).tap()
-        }
-        XCTAssertTrue(app.buttons["Recently Deleted"].waitForExistence(timeout: 5))
-        app.buttons["Recently Deleted"].tap()
-        XCTAssertTrue(app.navigationBars["Recently Deleted"].waitForExistence(timeout: 5))
+        app.openFromSettings("Recently Deleted")
     }
 
     private func timed(_ label: String, _ block: () -> Void) {
@@ -97,8 +90,7 @@ final class RecycleBinUITests: XCTestCase {
 
         // Back to the journal: restored entry is there.
         timed("back to journal") {
-            app.navigationBars.buttons.firstMatch.tap()
-            XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 5))
+            app.backToJournalThroughSettings()
         }
         XCTAssertTrue(app.staticTexts[firstLabel].exists, "Restored entry should be back in the journal")
     }

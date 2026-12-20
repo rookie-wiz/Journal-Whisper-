@@ -50,6 +50,7 @@ struct MoodPickerSheet: View {
                 }
                 .padding()
             }
+            .themedList()
             .navigationTitle("How are you feeling?")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
