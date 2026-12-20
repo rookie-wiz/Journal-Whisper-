@@ -95,5 +95,13 @@ final class AppStoreScreenshotTests: XCTestCase {
         app.swipeUp()
         for _ in 0..<5 where !(chart.exists && chart.isHittable) { app.swipeUp() }
         screenshot("05 Weekly summary")
+
+        // Settings with the themes and app icons.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 5))
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        app.buttons["theme-forest"].tap()
+        screenshot("06 Settings")
     }
 }
