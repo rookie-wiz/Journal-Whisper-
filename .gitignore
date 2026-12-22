@@ -12,3 +12,6 @@ xcshareddata/
 
 # App Store screenshots (regenerate with AppStoreScreenshotTests)
 AppStoreScreenshots/
+
+# Local notes, not for the repo
+Description.md
