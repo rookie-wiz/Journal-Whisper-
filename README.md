@@ -15,6 +15,14 @@ Journal Whisper is a journaling app for iPhone. You write, and it uses Apple Int
   <img src="docs/screenshots/privacy.png" width="24%" alt="Welcome screen explaining that entries stay on the iPhone">
 </p>
 
+## Get the app
+
+Point your iPhone camera at the code to open Journal Whisper on the App Store.
+
+<p align="center">
+  <a href="https://apps.apple.com/in/app/journal-whisper/id6837158651"><img src="docs/slides/app-store-qr.png" width="260" alt="QR code that opens Journal Whisper on the App Store"></a>
+</p>
+
 ## New in 1.1
 
 - Runs on iOS 26 and later
@@ -37,6 +45,12 @@ Journal Whisper is a journaling app for iPhone. You write, and it uses Apple Int
 - **Lock.** Face ID or passcode, and the app is blurred in the app switcher.
 - **Recently Deleted.** Deleted entries can be restored for 30 days.
 - **Safety.** If an entry mentions self-harm or danger, it isn't sent to the model. The app shows helpline numbers instead.
+
+## How the lantern grows
+
+<p align="center">
+  <img src="docs/slides/lantern-stages.png" width="100%" alt="The five lantern stages: Spark at day 0, Candle at 3 days, Lantern at 7, Bright at 14 and Beacon at 30. Miss a few days and it simply rests.">
+</p>
 
 ## Privacy
 
