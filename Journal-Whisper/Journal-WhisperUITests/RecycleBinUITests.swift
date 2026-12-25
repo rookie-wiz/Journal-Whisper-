@@ -60,6 +60,12 @@ final class RecycleBinUITests: XCTestCase {
 
         // Restore (swipe right).
         let binRow = app.cells.containing(.staticText, identifier: firstLabel).firstMatch
+        // Flicks travel less far on a real iPhone, and a row under the navigation
+        // bar still counts as hittable, but swiping there goes back instead.
+        let bar = app.navigationBars["Recently Deleted"]
+        func isClearOfBar() -> Bool { binRow.exists && binRow.frame.minY >= bar.frame.maxY }
+        for _ in 0..<10 where !isClearOfBar() { app.swipeDown(velocity: .fast) }
+        XCTAssertTrue(isClearOfBar(), "The deleted entry should be back on screen")
         timed("restore") {
             binRow.swipeRight()
             app.buttons["Restore"].firstMatch.tap()
