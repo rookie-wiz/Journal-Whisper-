@@ -31,7 +31,7 @@ struct EntryEditorView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(entry.createdAt, format: .dateTime.weekday(.wide).day().month(.wide).hour().minute())
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.inkSecondary)
 
                 HStack {
                     MoodChip(mood: entry.mood, source: entry.moodSource) {
@@ -81,7 +81,7 @@ struct EntryEditorView: View {
                 if entry.wordCount > 0 {
                     Text(entry.wordCount == 1 ? String(localized: "1 word") : String(localized: "\(entry.wordCount) words"))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.inkSecondary)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .contentTransition(.numericText())
                         .accessibilityIdentifier("wordCount")

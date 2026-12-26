@@ -47,6 +47,7 @@ struct RecycleBinView: View {
                 Section {
                 } footer: {
                     Text("Entries stay here for \(JournalEntry.retentionDays) days, then they're permanently deleted.")
+                        .foregroundStyle(Theme.inkSecondary)
                 }
             }
             ForEach(groups, id: \.daysLeft) { group in
@@ -57,7 +58,7 @@ struct RecycleBinView: View {
                     }
                 } header: {
                     Text(Self.daysLeftText(group.daysLeft))
-                        .foregroundStyle(group.daysLeft <= 3 ? .red : .secondary)
+                        .foregroundStyle(group.daysLeft <= 3 ? Theme.warning : Theme.inkSecondary)
                 }
             }
             .listRowBackground(Theme.surface)
@@ -90,13 +91,16 @@ struct RecycleBinView: View {
     private func row(for entry: JournalEntry) -> some View {
         HStack {
             DeletedEntryRow(entry: entry)
+                // VoiceOver reads an entry as one item, not three small ones.
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("deletedEntry")
             if !isSelecting {
                 Spacer()
                 Menu {
                     actions(for: entry)
                 } label: {
                     Image(systemName: "ellipsis")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.inkSecondary)
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)
                 }
@@ -218,12 +222,12 @@ private struct DeletedEntryRow: View {
             if !entry.preview.isEmpty && !entry.title.isEmpty {
                 Text(entry.preview)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.inkSecondary)
                     .lineLimit(2)
             }
             Text(entry.createdAt, format: .dateTime.weekday(.wide).day().month().year())
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.inkSecondary)
         }
         .padding(.vertical, 2)
     }

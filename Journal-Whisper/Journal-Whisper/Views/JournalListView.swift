@@ -332,11 +332,11 @@ private struct EntryRow: View {
             }
             Text(entry.createdAt, format: .dateTime.weekday(.wide).day().month().year())
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.inkSecondary)
             if !entry.preview.isEmpty && !entry.title.isEmpty {
                 Text(entry.preview)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.inkSecondary)
                     .lineLimit(2)
             }
         }

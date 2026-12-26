@@ -23,7 +23,17 @@ struct PrivacyPolicyTests {
         .deletingLastPathComponent()      // repo root
         .appending(path: "PRIVACY.md")
 
-    @Test func markdownFileMatchesTheApp() throws {
+    /// Only the simulator can read files on the Mac; a real iPhone can't.
+    private static var canReadRepo: Bool {
+        #if targetEnvironment(simulator)
+        true
+        #else
+        false
+        #endif
+    }
+
+    @Test(.enabled(if: canReadRepo, "PRIVACY.md is on the Mac, so this needs the simulator"))
+    func markdownFileMatchesTheApp() throws {
         if ProcessInfo.processInfo.environment["UPDATE_PRIVACY"] == "1" {
             try PrivacyPolicy.markdown.write(to: Self.privacyFile, atomically: true, encoding: .utf8)
         }

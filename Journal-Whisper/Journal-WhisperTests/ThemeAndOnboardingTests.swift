@@ -27,6 +27,11 @@ struct OnboardingTests {
 
 @MainActor
 struct ThemeContrastTests {
+    @Test(arguments: AppTheme.allCases, [false, true])
+    func warningTextIsReadable(theme: AppTheme, dark: Bool) {
+        #expect(contrast(Theme.warning, theme.palette.background, dark: dark) >= 4.5)
+    }
+
     /// WCAG relative-luminance contrast between two colours in one appearance.
     private func contrast(_ a: Color, _ b: Color, dark: Bool) -> Double {
         let traits = UITraitCollection(userInterfaceStyle: dark ? .dark : .light)

@@ -28,6 +28,9 @@ enum Theme {
     static var accentEdge: Color { palette.accentEdge }
     static var accentSoft: Color { palette.accentSoft }
 
+    /// Urgent text, readable on every theme's background (system red isn't).
+    static let warning = Color(light: 0xB3261E, dark: 0xFF8A80)
+
     // Lantern: the same in every theme.
     static let glow = Color(light: 0xFFD27A, dark: 0xFFC85A)
     static let glass = Color(hex: 0xFFE29A)
