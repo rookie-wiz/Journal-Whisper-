@@ -45,8 +45,8 @@ final class RecycleBinUITests: XCTestCase {
             first.swipeLeft()
             XCTAssertTrue(app.buttons["Delete"].firstMatch.waitForExistence(timeout: 3))
             app.buttons["Delete"].firstMatch.tap()
-            XCTAssertTrue(app.buttons["Move to Recently Deleted"].waitForExistence(timeout: 5))
-            app.buttons["Move to Recently Deleted"].tap()
+            XCTAssertTrue(app.buttons["confirmDelete"].firstMatch.waitForExistence(timeout: 5))
+            app.buttons["confirmDelete"].firstMatch.tap()
             XCTAssertFalse(app.staticTexts[firstLabel].waitForExistence(timeout: 1))
         }
 
@@ -73,24 +73,28 @@ final class RecycleBinUITests: XCTestCase {
         }
 
         // Permanent delete of one entry (auth auto-passes with no passcode).
-        let victim = app.cells.firstMatch
+        // Entry rows have a More button; headers and the explanation don't.
+        let entryCells = app.cells.containing(.button, identifier: "More").allElementsBoundByIndex
+        let victim = try XCTUnwrap(entryCells.first { $0.frame.minY >= bar.frame.maxY })
         let victimLabel = victim.staticTexts.firstMatch.label
         timed("permanent delete one") {
             victim.swipeLeft()
             XCTAssertTrue(app.buttons["Delete"].firstMatch.waitForExistence(timeout: 3))
             app.buttons["Delete"].firstMatch.tap()
-            XCTAssertTrue(app.buttons["Delete Permanently"].waitForExistence(timeout: 5))
-            app.buttons["Delete Permanently"].tap()
+            XCTAssertTrue(app.buttons["confirmDelete"].firstMatch.waitForExistence(timeout: 5))
+            app.buttons["confirmDelete"].firstMatch.tap()
             let gone = NSPredicate(format: "exists == false")
             expectation(for: gone, evaluatedWith: app.staticTexts[victimLabel])
             waitForExpectations(timeout: 5)
         }
 
-        // Empty the bin.
+        // Empty the bin with Select All.
         timed("empty bin (299 entries)") {
-            app.buttons["Empty"].tap()
-            XCTAssertTrue(app.buttons["Delete All"].waitForExistence(timeout: 5))
-            app.buttons["Delete All"].tap()
+            app.buttons["Select"].tap()
+            app.buttons["Select All"].tap()
+            app.buttons["Delete Selected"].tap()
+            XCTAssertTrue(app.buttons["confirmDelete"].firstMatch.waitForExistence(timeout: 5))
+            app.buttons["confirmDelete"].firstMatch.tap()
             XCTAssertTrue(app.staticTexts["No Recently Deleted Entries"].waitForExistence(timeout: 15))
         }
 
@@ -99,5 +103,77 @@ final class RecycleBinUITests: XCTestCase {
             app.backToJournalThroughSettings()
         }
         XCTAssertTrue(app.staticTexts[firstLabel].exists, "Restored entry should be back in the journal")
+    }
+
+    @MainActor
+    func testRowMenuAndSelectingSome() throws {
+        launch(active: 1, deleted: 4)
+        openRecycleBin()
+        let rows = app.buttons.matching(identifier: "More")
+        XCTAssertEqual(rows.count, 4)
+
+        // The popup sits by the entry it's about, and cancelling keeps the entry.
+        let last = rows.element(boundBy: 3)
+        last.tap()
+        app.buttons["Delete"].firstMatch.tap()
+        assertPopup(isNear: last)
+        attachScreenshot("bin-confirm")
+        app.buttons["cancelDelete"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["confirmDelete"].firstMatch.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(rows.count, 4)
+
+        // Restore one from its menu.
+        rows.firstMatch.tap()
+        app.buttons["Restore"].firstMatch.tap()
+        expectation(for: NSPredicate(format: "count == 3"), evaluatedWith: rows)
+        waitForExpectations(timeout: 5)
+
+        // Select one of the three and restore only that one.
+        app.buttons["Select"].tap()
+        XCTAssertTrue(app.navigationBars["Select Entries"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Restore Selected"].isEnabled, "Nothing selected yet")
+        app.cells.element(boundBy: app.cells.count - 1).tap()
+        XCTAssertTrue(app.buttons["Restore Selected"].isEnabled)
+        app.buttons["Delete Selected"].tap()
+        XCTAssertTrue(app.buttons["cancelDelete"].firstMatch.waitForExistence(timeout: 5))
+        attachScreenshot("bin-select")
+        app.buttons["cancelDelete"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["confirmDelete"].firstMatch.waitForNonExistence(timeout: 5))
+        app.buttons["Restore Selected"].tap()
+        XCTAssertTrue(app.navigationBars["Recently Deleted"].waitForExistence(timeout: 5))
+        expectation(for: NSPredicate(format: "count == 2"), evaluatedWith: rows)
+        waitForExpectations(timeout: 5)
+    }
+
+    @MainActor
+    func testJournalDeletePopupIsByTheEntry() throws {
+        launch(active: 3, deleted: 0)
+        let row = app.entryRows.element(boundBy: 1)
+        for _ in 0..<3 where !row.isHittable { app.swipeUp() }
+        let title = row.staticTexts.firstMatch.label
+        row.swipeLeft()
+        app.buttons["Delete"].firstMatch.tap()
+        assertPopup(isNear: row)
+        attachScreenshot("journal-confirm")
+        app.buttons["cancelDelete"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["confirmDelete"].firstMatch.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts[title].exists, "Cancel keeps the entry")
+    }
+
+    /// Both buttons show, and the popup is just above, below or over the element.
+    private func assertPopup(isNear element: XCUIElement) {
+        let delete = app.buttons["confirmDelete"].firstMatch, cancel = app.buttons["cancelDelete"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        XCTAssertTrue(cancel.exists)
+        let popup = delete.frame.union(cancel.frame), target = element.frame
+        let gap = max(popup.minY - target.maxY, target.minY - popup.maxY, 0)
+        XCTAssertLessThan(gap, 150, "The popup should be beside the entry")
+    }
+
+    private func attachScreenshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 }
