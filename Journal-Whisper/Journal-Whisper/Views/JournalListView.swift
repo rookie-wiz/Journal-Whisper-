@@ -70,9 +70,18 @@ struct JournalListView: View {
                         .tint(.blue)
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button("Delete", systemImage: "trash", role: .destructive) {
+                        // Not a destructive role: the row must stay until it's confirmed.
+                        Button("Delete", systemImage: "trash") {
                             entryPendingDeletion = entry
                         }
+                        .tint(.red)
+                    }
+                    .deleteConfirmation(
+                        String(localized: "Delete this entry?"),
+                        message: String(localized: "You can restore it from Recently Deleted for \(JournalEntry.retentionDays) days."),
+                        isPresented: Binding($entryPendingDeletion, is: entry)
+                    ) {
+                        moveToRecycleBin(entry)
                     }
                 }
                 } header: {
@@ -124,22 +133,6 @@ struct JournalListView: View {
                 case .settings:
                     SettingsView(profile: profile)
                 }
-            }
-            .confirmationDialog(
-                "Delete this entry?",
-                isPresented: Binding(
-                    get: { entryPendingDeletion != nil },
-                    set: { if !$0 { entryPendingDeletion = nil } }
-                ),
-                titleVisibility: .visible,
-                presenting: entryPendingDeletion
-            ) { entry in
-                Button("Move to Recently Deleted", role: .destructive) {
-                    moveToRecycleBin(entry)
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: { _ in
-                Text("You can restore it from Recently Deleted for \(JournalEntry.retentionDays) days.")
             }
             .task { JournalEntry.purgeExpired(in: modelContext) }
             .onChange(of: path) { _, newPath in
