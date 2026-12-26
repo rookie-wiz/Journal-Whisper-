@@ -61,7 +61,7 @@ struct MoodChip: View {
                         // Mark suggestions so the user knows they can correct them.
                         Image(systemName: "sparkles")
                             .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.inkSecondary)
                     }
                 } else {
                     Image(systemName: "face.smiling")
@@ -72,7 +72,7 @@ struct MoodChip: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .background((mood?.color ?? .secondary).opacity(0.15), in: .capsule)
-            .foregroundStyle(mood == nil ? .secondary : .primary)
+            .foregroundStyle(mood == nil ? Theme.inkSecondary : Theme.ink)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("moodChip")

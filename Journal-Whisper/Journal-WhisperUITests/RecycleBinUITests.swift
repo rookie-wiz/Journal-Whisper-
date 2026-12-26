@@ -28,6 +28,15 @@ final class RecycleBinUITests: XCTestCase {
         app.openFromSettings("Recently Deleted")
     }
 
+    /// Rows in Recently Deleted. Each is one item labelled "title, preview, date".
+    private var deletedEntries: XCUIElementQuery {
+        app.descendants(matching: .any).matching(identifier: "deletedEntry")
+    }
+
+    private func deletedEntry(_ label: String) -> XCUIElement {
+        deletedEntries.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", label, label + ",")).firstMatch
+    }
+
     private func timed(_ label: String, _ block: () -> Void) {
         let start = Date()
         block()
@@ -51,7 +60,7 @@ final class RecycleBinUITests: XCTestCase {
         }
 
         timed("open bin (301 entries)") { openRecycleBin() }
-        XCTAssertTrue(app.staticTexts[firstLabel].exists, "Deleted entry should appear in the bin")
+        XCTAssertTrue(deletedEntry(firstLabel).exists, "Deleted entry should appear in the bin")
 
         timed("scroll bin") {
             for _ in 0..<6 { app.swipeUp(velocity: .fast) }
@@ -59,7 +68,7 @@ final class RecycleBinUITests: XCTestCase {
         }
 
         // Restore (swipe right).
-        let binRow = app.cells.containing(.staticText, identifier: firstLabel).firstMatch
+        let binRow = deletedEntry(firstLabel)
         // Flicks travel less far on a real iPhone, and a row under the navigation
         // bar still counts as hittable, but swiping there goes back instead.
         let bar = app.navigationBars["Recently Deleted"]
@@ -69,14 +78,12 @@ final class RecycleBinUITests: XCTestCase {
         timed("restore") {
             binRow.swipeRight()
             app.buttons["Restore"].firstMatch.tap()
-            XCTAssertFalse(app.staticTexts[firstLabel].waitForExistence(timeout: 1))
+            XCTAssertFalse(deletedEntry(firstLabel).waitForExistence(timeout: 1))
         }
 
         // Permanent delete of one entry (auth auto-passes with no passcode).
-        // Entry rows have a More button; headers and the explanation don't.
-        let entryCells = app.cells.containing(.button, identifier: "More").allElementsBoundByIndex
-        let victim = try XCTUnwrap(entryCells.first { $0.frame.minY >= bar.frame.maxY })
-        let victimLabel = victim.staticTexts.firstMatch.label
+        let victim = try XCTUnwrap(deletedEntries.allElementsBoundByIndex.first { $0.frame.minY >= bar.frame.maxY })
+        let victimLabel = victim.label
         timed("permanent delete one") {
             victim.swipeLeft()
             XCTAssertTrue(app.buttons["Delete"].firstMatch.waitForExistence(timeout: 3))
@@ -84,7 +91,7 @@ final class RecycleBinUITests: XCTestCase {
             XCTAssertTrue(app.buttons["confirmDelete"].firstMatch.waitForExistence(timeout: 5))
             app.buttons["confirmDelete"].firstMatch.tap()
             let gone = NSPredicate(format: "exists == false")
-            expectation(for: gone, evaluatedWith: app.staticTexts[victimLabel])
+            expectation(for: gone, evaluatedWith: deletedEntry(victimLabel))
             waitForExpectations(timeout: 5)
         }
 
